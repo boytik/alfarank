@@ -149,7 +149,7 @@ struct ListEditorView: View {
                 if normalized.edit.items.count < 2 {
                     Text("Add at least 2 items to duel").rankFont(.small).foregroundStyle(Palette.ink2)
                 } else {
-                    Text(verbatim:RankCopy.estimate(items:normalized.edit.items.count,duels:maxDuels(normalized.edit.items.count),locale:locale))
+                    Text(verbatim:RankCopy.estimate(items:normalized.edit.items.count,duels:store.estimateFullDuels(normalized.edit.items.count),locale:locale))
                         .rankFont(.small).foregroundStyle(Palette.ink2)
                 }
                 Button("Start ranking") { finish(start:true) }

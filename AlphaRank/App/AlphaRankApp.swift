@@ -21,6 +21,8 @@ struct AlphaRankApp: App {
                                 if let list=store.list(id),list.status == .draft {
                                     ListEditorView(store:store,list:list,onStart:{ path.append(.start($0)) },onBack:{ if !path.isEmpty { path.removeLast() } })
                                 } else { page(route.title,routes:[]) }
+                            case .start(let id):
+                                PreDuelView(store:store,id:id,onDuel:{ path.append(.duel(id)) })
                             case .share: SharePreview()
                             default: page(route.title,routes:route.next)
                             }

@@ -139,3 +139,19 @@ extension AppStore {
     }
     func timestamp() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
 }
+
+extension AppStore {
+    func estimateFullDuels(_ count: Int) -> Int { maxDuels(count) }
+    func estimatedPhaseDuels(_ list: RankList) -> Int {
+        if list.phase == .insert {
+            return list.pending.indices.reduce(0) { total, index in
+                total + totalRounds(list.order.count + index + 1)
+            }
+        }
+        switch list.goal {
+        case .full: return maxDuels(list.activeItems.count)
+        case .top1: return max(0,list.activeItems.count-1)
+        case .podium: return podiumMaxDuels(list.activeItems.count)
+        }
+    }
+}

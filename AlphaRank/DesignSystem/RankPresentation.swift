@@ -70,3 +70,24 @@ enum RankCopy {
         String(format: String(localized: "items.duplicates", locale: locale), locale: locale, count)
     }
 }
+
+struct ItemGlyph: View {
+    let item: Item
+    let size: CGFloat
+    var body: some View {
+        Text(verbatim:item.emoji.flatMap { $0.isEmpty ? nil : $0 } ?? String(item.name.prefix(1)).uppercased())
+            .font(.system(size:size,weight:.heavy).width(.condensed))
+            .foregroundStyle(Palette.ink2)
+            .accessibilityHidden(true)
+    }
+}
+extension RankCopy {
+    static func continueProgress(_ completed:Int,total:Int,locale:Locale) -> String {
+        String(format:String(localized:"duel.continueProgress",locale:locale),locale:locale,completed,total)
+    }
+    static func timeEstimate(duels:Int,locale:Locale) -> String {
+        let seconds=duels*4
+        if seconds<60 { return String(format:String(localized:"duel.estimatedSeconds",locale:locale),locale:locale,max(1,seconds)) }
+        return String(format:String(localized:"duel.estimatedMinutes",locale:locale),locale:locale,max(1,Int((Double(seconds)/60).rounded())))
+    }
+}

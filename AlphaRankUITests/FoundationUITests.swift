@@ -3,15 +3,13 @@ import XCTest
 final class FoundationUITests: XCTestCase {
     @MainActor func testShellNavigationAndPersistence() {
         let app = XCUIApplication()
+        app.launchEnvironment["ALPHARANK_TEST_STORE"] = UUID().uuidString
         app.launch()
         XCTAssertTrue(app.tabBars.buttons["My lists"].waitForExistence(timeout: 10))
         app.buttons["New list"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["New list"].waitForExistence(timeout: 5))
-        app.buttons["Before duels"].firstMatch.tap()
-        app.buttons["Duel"].firstMatch.tap()
-        app.buttons["Alpha reveal"].firstMatch.tap()
-        app.buttons["Ranking"].firstMatch.tap()
-        XCTAssertTrue(app.navigationBars["Ranking"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["startRanking"].isEnabled)
+        app.buttons["Back"].firstMatch.tap()
         app.tabBars.buttons["Profile"].tap()
         let field = app.textFields["Name"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))

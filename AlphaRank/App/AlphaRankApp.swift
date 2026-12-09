@@ -14,8 +14,16 @@ struct AlphaRankApp: App {
                 NavigationStack(path: $path) {
                     page("My lists", routes: [.newList, .templates, .ranking("preview"), .champions, .onboarding, .challenge("preview"), .result("preview")])
                         .navigationDestination(for: Route.self) { route in
-                            if case .share = route { SharePreview() }
-                            else { page(route.title, routes: route.next) }
+                            switch route {
+                            case .newList:
+                                NewListEntryView(store:store,onStart:{ path.append(.start($0)) },onBack:{ if !path.isEmpty { path.removeLast() } })
+                            case .edit(let id):
+                                if let list=store.list(id),list.status == .draft {
+                                    ListEditorView(store:store,list:list,onStart:{ path.append(.start($0)) },onBack:{ if !path.isEmpty { path.removeLast() } })
+                                } else { page(route.title,routes:[]) }
+                            case .share: SharePreview()
+                            default: page(route.title,routes:route.next)
+                            }
                         }
                 }
                 .tabItem { Label("My lists", systemImage: "list.bullet.rectangle") }.tag(0)

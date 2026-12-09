@@ -11,7 +11,16 @@ final class AppStore {
     private(set) var mutationBusy = false
     @ObservationIgnored private let repository: DataRepository
     @ObservationIgnored private var pendingSave: Task<Void, Never>?
-    init(repository: DataRepository = DataRepository()) { self.repository = repository }
+    init(repository: DataRepository? = nil) {
+        if let repository { self.repository = repository; return }
+        #if DEBUG
+        if let token = ProcessInfo.processInfo.environment["ALPHARANK_TEST_STORE"], let uuid = UUID(uuidString:token) {
+            self.repository = DataRepository(root:FileManager.default.temporaryDirectory.appendingPathComponent("AlphaRankTest-"+uuid.uuidString,isDirectory:true))
+            return
+        }
+        #endif
+        self.repository = DataRepository()
+    }
     var theme: Theme {
         get { data.settings.theme }
         set { guard !mutationBusy else { return }; data.settings.theme = newValue; scheduleSave() }

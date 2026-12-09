@@ -3216,6 +3216,70 @@
           }
         }
       }
+    },
+    "Grand final": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grand final"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гранд-финал"
+          }
+        }
+      }
+    },
+    "Winner takes #1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Winner takes #1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Победителю — первое место"
+          }
+        }
+      }
+    },
+    "duel.yourAlpha": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Alpha: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твой Альфа: %@"
+          }
+        }
+      }
+    },
+    "duel.placeRest": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now let's place the rest · %lld duels"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Теперь расставим остальных · %lld дуэлей"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

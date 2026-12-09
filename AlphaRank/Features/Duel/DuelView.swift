@@ -18,7 +18,9 @@ struct DuelView: View {
     var body:some View {
         GeometryReader { geometry in
             ScrollView {
-                if let list=store.list(id),let pair=controller.pair,
+                if let winner = controller.alphaWinner, let item = store.list(id)?.items.first(where: { $0.id == winner }) {
+                    alphaMoment(item).frame(minHeight: geometry.size.height)
+                } else if let list=store.list(id),let pair=controller.pair,
                    let top=list.items.first(where:{$0.id==pair.top}),
                    let bottom=list.items.first(where:{$0.id==pair.bottom}) {
                     let cardHeight=max(144,(geometry.size.height-190)/2)
@@ -107,6 +109,15 @@ struct DuelView: View {
     }
     private func header(_ list:RankList,_ ask:Ask)->some View {
         VStack(alignment:.leading,spacing:Spacing.sp2) {
+            if ask.decidesAlpha {
+                VStack(spacing: Spacing.sp1) {
+                    Text("Grand final").rankFont(.h2).textCase(.uppercase)
+                    Text("Winner takes #1").rankFont(.small)
+                }.frame(maxWidth: .infinity)
+                    .padding(Spacing.sp3).foregroundStyle(Palette.onGold)
+                    .background(Palette.gold, in: RoundedRectangle(cornerRadius: Radius.sm))
+                    .accessibilityIdentifier("grandFinal")
+            }
             HStack {
                 if ask.kind == .insert {
                     Text(verbatim:RankCopy.whereBelongs(list.items.first(where:{$0.id==ask.aId})?.name ?? "",locale:locale)).rankFont(.h3)
@@ -120,8 +131,26 @@ struct DuelView: View {
                 .accessibilityIdentifier("duelProgress")
         }.foregroundStyle(Palette.ink)
     }
+    private func alphaMoment(_ item: Item) -> some View {
+        VStack(spacing: Spacing.sp4) {
+            Image(systemName: "crown.fill").rankFont(.display).foregroundStyle(Palette.gold).accessibilityHidden(true)
+            ItemGlyph(item: item, size: 128, photos: store.photos)
+            Text(verbatim: String(format: RankCopy.localized("duel.yourAlpha", locale: locale), locale: locale, item.name))
+                .rankFont(.h1).multilineTextAlignment(.center)
+            let remaining = max(0, controller.totalCount - controller.completedCount)
+            if remaining > 0 {
+                Text(verbatim: String(format: RankCopy.localized("duel.placeRest", locale: locale), locale: locale, remaining))
+                    .rankFont(.body).foregroundStyle(Palette.ink2).multilineTextAlignment(.center)
+            }
+        }.padding(Spacing.sp5).frame(maxWidth: 520)
+            .frame(maxWidth: .infinity)
+            .overlay { ConfettiBurst(count: 48, duration: 1.2) }
+            .accessibilityIdentifier("alphaMoment")
+            .transition(.opacity)
+    }
     private func duelCard(_ item:Item,top:Bool,height:CGFloat)->some View {
-        let color=top ? Palette.red : Palette.blue
+        let final = controller.pair?.ask.decidesAlpha == true
+        let color = final ? Palette.gold : top ? Palette.red : Palette.blue
         let chosen=controller.selection == .winner(item.id)
         let rejected=controller.selection != nil && !chosen && controller.selection != .tie
         return Button { choose(item.id) } label: {
@@ -136,7 +165,7 @@ struct DuelView: View {
             .background(Palette.surface)
             .overlay(alignment:top ? .bottom : .top) { Rectangle().fill(color).frame(height:6) }
             .clipShape(CutCorner(top:top))
-            .overlay(CutCorner(top:top).stroke(color,lineWidth:chosen ? Spacing.sp1 : 0))
+            .overlay(CutCorner(top:top).stroke(color,lineWidth:chosen || final ? Spacing.sp1 : 0))
             .opacity(rejected ? 0.4 : 1)
             .offset(y:rejected && !reducedMotion ? Spacing.sp2 : 0)
             .scaleEffect(reducedMotion ? 1 : chosen ? 1.02 : controller.selection == .tie ? 0.96 : 1)

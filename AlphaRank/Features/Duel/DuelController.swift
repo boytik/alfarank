@@ -20,6 +20,7 @@ final class DuelController {
     private(set) var selection: DuelSelection?
     private(set) var finished=false
     private(set) var invalid=false
+    private(set) var alphaWinner: ID?
     private(set) var completedCount=0
     private(set) var totalCount=0
     private(set) var insertedIDs:[ID]=[]
@@ -64,8 +65,14 @@ final class DuelController {
         store.feedback.choice(settings: store.data.settings, final: pair.ask.decidesAlpha)
         completedCount += 1
         if case .done = next { totalCount=completedCount }
-        // Data is already durable. Keep the selected cards visible briefly.
-        try? await Task.sleep(for:.milliseconds(reducedMotion ? 150 : 450))
+        // Data is already durable. Celebrate a newly decided Alpha, never a replayed pair.
+        if pair.ask.decidesAlpha, let winner {
+            alphaWinner = winner
+            try? await Task.sleep(for: .milliseconds(reducedMotion ? 400 : 1200))
+            alphaWinner = nil
+        } else {
+            try? await Task.sleep(for:.milliseconds(reducedMotion ? 150 : 450))
+        }
         busy=false
         switch next {
         case .ask: store.feedback.transition(settings: store.data.settings, reducedMotion: reducedMotion); refresh()

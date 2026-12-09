@@ -1,7 +1,7 @@
 import Foundation
 
 enum AccentId: String, Codable, CaseIterable, Sendable { case red, blue, gold, green, slate, ink }
-enum CategoryId: String, Codable, CaseIterable, Sendable { case food, movies, music, games, sports, travel, life, other }
+enum CategoryId: String, Codable, CaseIterable, Sendable { case food, movies, music, games, sports, animals, travel, lifestyle, other }
 enum ListStatus: String, Codable, Sendable { case draft, ranking, done, archived }
 enum Goal: String, Codable, Sendable { case full, podium, top1 }
 enum RankingMode: String, Codable, Sendable { case classic, blitz }

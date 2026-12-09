@@ -102,7 +102,7 @@ struct DuelView: View {
         var tips: [CoachTip] = []
         if ask.allowTie { tips.append(.duelTie) }
         if !list.currentPhaseDuels.isEmpty { tips.append(.duelUndo) }
-        if store.roundLabel(list, ask: ask) == .final { tips.append(.duelFinal) }
+        if ask.decidesAlpha { tips.append(.duelFinal) }
         return tips
     }
     private func header(_ list:RankList,_ ask:Ask)->some View {

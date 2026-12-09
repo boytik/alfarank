@@ -201,7 +201,9 @@ struct HomeView:View {
         }
     }
     private func duplicate(_ list: RankList, rerank: Bool) {
-        let title = String(format: RankCopy.localized("library.copyTitle", locale: locale), locale: locale, list.title)
+        let format = RankCopy.localized("library.copyTitle", locale: locale)
+        let suffixLength = String(format: format, locale: locale, "").count
+        let title = String(format: format, locale: locale, String(list.title.prefix(max(0, 60 - suffixLength))))
         Task {
             if let id = await store.duplicateList(list.id, title: title) {
                 if rerank { onRerank(id) }

@@ -104,6 +104,10 @@ struct AlphaRankApp: App {
                                     }
                                 }
                             }
+                            if store.storageFull, let url = store.rawDataURL {
+                                ShareLink(item: url) { Label("Export data", systemImage: "square.and.arrow.up") }
+                                    .buttonStyle(RankButtonStyle(kind: .secondary))
+                            }
                             Button("Reset tips") { Task { _ = await store.resetTips() } }.buttonStyle(RankButtonStyle(kind: .secondary))
                             Button("Repeat onboarding") { Task { _ = await store.repeatOnboarding() } }.buttonStyle(RankButtonStyle(kind: .secondary))
                             Text("Language").rankFont(.h2)

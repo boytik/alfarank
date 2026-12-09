@@ -160,17 +160,8 @@ struct RankingView:View {
                 Button("Cancel", role: .cancel) {}
             }
             .sheet(item: $selectedItem) { item in
-                RankSheet {
-                    VStack(spacing: Spacing.sp4) {
-                        ItemGlyph(item: item, size: 96, photos: store.photos)
-                        Text(verbatim: item.name).rankFont(.h1)
-                        if let position = order.firstIndex(of: item.id) {
-                            Text(verbatim: RankCopy.rankRow(position + 1, name: item.name, tier: store.rankTier(list, position: position+1) ?? .c, locale: locale))
-                        } else { Text("Not rated") }
-                        Text(verbatim: rankRecord(tally[item.id, default: Record()])).rankFont(.h2)
-                        Button("Done") { selectedItem = nil }.buttonStyle(RankButtonStyle(kind: .secondary))
-                    }
-                }
+                ItemDetailsView(store: store, listID: id, itemID: item.id,
+                                onClose: { selectedItem = nil }, onDraft: { onDuplicate(id) })
             }
             .sheet(isPresented:$addSheet) {
                 AddItemsView(store:store,list:list,replaceManualOrder:replaceManual,onStarted:onStartInsertion)

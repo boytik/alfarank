@@ -74,6 +74,7 @@ struct AlphaRankApp: App {
                                     onDismissNotice:{ noticeIDs=[];noticeListID=nil;noticeRematchOrigin=nil },
                                     onStartInsertion:{ path=[.duel(id)] }, onEdit: { path.append(.edit(id)) }, onRestart: { path = [] }, onReplay: { path = [.reveal(id)] }, onShare: { path.append(.share(id)) }, onStats: { path.append(.stats(id)) },
                                     onRerank: { path = [.start($0)] }, onDuplicate: { path = [.edit($0)] })
+                            case .stats(let id): StatsView(store: store, id: id, onRestart: { path = [] })
                             case .share: SharePreview()
                             default: page(route.title,routes:route.next)
                             }

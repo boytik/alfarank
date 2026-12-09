@@ -21,6 +21,7 @@ final class DuelController {
     private(set) var finished=false
     private(set) var completedCount=0
     private(set) var totalCount=0
+    private(set) var insertedIDs:[ID]=[]
     private var shownAt=ContinuousClock.now
     @ObservationIgnored private var readiness: Task<Void,Never>?
     init(store:AppStore,id:ID) { self.store=store; self.id=id }
@@ -29,7 +30,10 @@ final class DuelController {
         readiness?.cancel()
         selection=nil
         ready=false
-        if let list=store.list(id) { completedCount=list.currentPhaseDuels.count; totalCount=store.estimatedPhaseDuels(list) }
+        if let list=store.list(id) {
+            completedCount=list.currentPhaseDuels.count; totalCount=store.estimatedPhaseDuels(list)
+            if list.phase == .insert { insertedIDs=list.pending }
+        }
         guard case .ask(let ask)?=store.currentPlan(id) else {
             pair=nil
             finished=store.list(id)?.status == .done

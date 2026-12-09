@@ -120,3 +120,17 @@ extension RankCopy {
         String(format:String(localized:"ranking.row",locale:locale),locale:locale,position,name,tier.rawValue)
     }
 }
+extension RankCopy {
+    static func slotEstimate(_ count:Int,locale:Locale)->String {
+        String(format:String(localized:"insertion.estimate",locale:locale),locale:locale,count)
+    }
+    static func whereBelongs(_ name:String,locale:Locale)->String {
+        String(format:String(localized:"insertion.whereBelongs",locale:locale),locale:locale,name)
+    }
+    static func landed(_ name:String,position:Int,locale:Locale)->String {
+        String(format:String(localized:"insertion.landed",locale:locale),locale:locale,name,position)
+    }
+    static func placed(_ count:Int,locale:Locale)->String {
+        String(format:String(localized:"insertion.placed",locale:locale),locale:locale,count)
+    }
+}

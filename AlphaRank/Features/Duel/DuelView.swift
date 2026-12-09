@@ -4,14 +4,14 @@ struct DuelView: View {
     let store:AppStore
     let id:ID
     let onPause:()->Void
-    let onFinished:()->Void
+    let onFinished:([ID])->Void
     @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reducedMotion
     @Environment(\.dynamicTypeSize) private var dynamicType
     @State private var controller:DuelController
     @State private var confirmPause=false
     @State private var leaving=false
-    init(store:AppStore,id:ID,onPause:@escaping()->Void,onFinished:@escaping()->Void) {
+    init(store:AppStore,id:ID,onPause:@escaping()->Void,onFinished:@escaping([ID])->Void) {
         self.store=store; self.id=id; self.onPause=onPause; self.onFinished=onFinished
         _controller=State(initialValue:DuelController(store:store,id:id))
     }
@@ -90,13 +90,13 @@ struct DuelView: View {
         .task {
             controller.refresh()
         }
-        .onChange(of:controller.finished) { _, value in if value { onFinished() } }
+        .onChange(of:controller.finished) { _, value in if value { onFinished(controller.insertedIDs) } }
     }
     private func header(_ list:RankList,_ ask:Ask)->some View {
         VStack(alignment:.leading,spacing:Spacing.sp2) {
             HStack {
                 if ask.kind == .insert {
-                    Text("Insert item").rankFont(.h3)
+                    Text(verbatim:RankCopy.whereBelongs(list.items.first(where:{$0.id==ask.aId})?.name ?? "",locale:locale)).rankFont(.h3)
                 } else {
                     Text(verbatim:RankCopy.round(store.roundLabel(list,ask:ask),locale:locale)).rankFont(.h3)
                 }

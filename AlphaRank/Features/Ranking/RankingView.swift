@@ -3,9 +3,15 @@ import SwiftUI
 struct RankingView:View {
     let store:AppStore
     let id:ID
+    let noticeIDs:[ID]
+    let onDismissNotice:()->Void
+    let onStartInsertion:()->Void
     @Environment(\.locale) private var locale
     @State private var moving=false
     @State private var busy=false
+    @State private var addSheet=false
+    @State private var confirmReplace=false
+    @State private var replaceManual=false
     var body:some View {
         if let list=store.list(id),list.status == .done {
             let order=list.visibleOrder
@@ -62,7 +68,40 @@ struct RankingView:View {
                 }
             }
             .disabled(busy)
+            .safeAreaInset(edge:.bottom) {
+                VStack(spacing:Spacing.sp2) {
+                    if let notice=notice(list) {
+                        Text(verbatim:notice).rankFont(.small).foregroundStyle(Palette.surface)
+                            .padding(Spacing.sp3).frame(maxWidth:.infinity)
+                            .background(Palette.ink,in:RoundedRectangle(cornerRadius:Radius.md))
+                            .accessibilityIdentifier("insertionNotice")
+                            .task {
+                                do { try await Task.sleep(for:.seconds(5));onDismissNotice() } catch {}
+                            }
+                    }
+                    if list.items.count<64 {
+                        Button {
+                            if list.manualOrder != nil { confirmReplace=true }
+                            else { replaceManual=false;addSheet=true }
+                        } label: { Label("Add items",systemImage:"plus") }
+                            .buttonStyle(RankButtonStyle(kind:.secondary))
+                            .accessibilityIdentifier("addItems")
+                    }
+                }.padding(Spacing.sp4).background(Palette.bg)
+            }
+            .confirmationDialog("Manual arrangement will be replaced by the duels' result.",isPresented:$confirmReplace,titleVisibility:.visible) {
+                Button("Continue") { replaceManual=true;addSheet=true }
+                Button("Cancel",role:.cancel) {}
+            }
+            .sheet(isPresented:$addSheet) {
+                AddItemsView(store:store,list:list,replaceManualOrder:replaceManual,onStarted:onStartInsertion)
+            }
         } else { RecoveryView(title:"List not found") {} }
+    }
+    private func notice(_ list:RankList)->String? {
+        guard let first=noticeIDs.first,let item=list.items.first(where:{$0.id==first}),let position=list.order.firstIndex(of:first) else { return nil }
+        if noticeIDs.count==1 { return RankCopy.landed(item.name,position:position+1,locale:locale) }
+        return RankCopy.placed(noticeIDs.count,locale:locale)
     }
     private func rankRow(_ list:RankList,item:Item,position:Int,tier:Tier)->some View {
         let order=list.visibleOrder

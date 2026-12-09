@@ -7,6 +7,8 @@ struct AlphaRankApp: App {
     @FocusState private var nameFocused: Bool
     @State private var selection = 0
     @State private var path: [Route] = []
+    @State private var noticeIDs:[ID]=[]
+    @State private var noticeListID:ID?
     var body: some Scene {
         WindowGroup {
             @Bindable var store = store
@@ -31,9 +33,15 @@ struct AlphaRankApp: App {
                             case .start(let id):
                                 PreDuelView(store:store,id:id,onDuel:{ path.append(.duel(id)) })
                             case .duel(let id):
-                                DuelView(store:store,id:id,onPause:{ path=[] },onFinished:{ if store.list(id)?.status == .done { path=[.ranking(id)] } })
+                                DuelView(store:store,id:id,onPause:{ path=[] },onFinished:{ inserted in
+                                    if store.list(id)?.status == .done {
+                                        noticeIDs=inserted;noticeListID=id;path=[.ranking(id)]
+                                    }
+                                })
                             case .ranking(let id):
-                                RankingView(store:store,id:id)
+                                RankingView(store:store,id:id,noticeIDs:noticeListID==id ? noticeIDs:[],
+                                    onDismissNotice:{ noticeIDs=[];noticeListID=nil },
+                                    onStartInsertion:{ path=[.duel(id)] })
                             case .share: SharePreview()
                             default: page(route.title,routes:route.next)
                             }

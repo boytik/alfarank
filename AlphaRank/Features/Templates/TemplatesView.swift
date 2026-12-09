@@ -19,6 +19,18 @@ struct TemplatesView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.sp4) {
+                HStack(spacing: Spacing.sp2) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(Palette.ink2).accessibilityHidden(true)
+                    TextField("Search", text: $search).rankFont(.body)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .accessibilityIdentifier("templateSearch")
+                    if !search.isEmpty {
+                        Button { search = "" } label: {
+                            Image(systemName: "xmark.circle.fill").frame(width: 44, height: 44)
+                        }.accessibilityLabel("Clear search")
+                    }
+                }.padding(.horizontal, Spacing.sp3).frame(minHeight: 44)
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.sm))
                 ScrollView(.horizontal) {
                     HStack(spacing: Spacing.sp2) {
                         chip(nil, title: "All")
@@ -51,7 +63,7 @@ struct TemplatesView: View {
             }.padding(Spacing.sp4).frame(maxWidth: 520).frame(maxWidth: .infinity)
         }
         .background(ArenaBackground()).navigationTitle("Templates")
-        .searchable(text: $search, prompt: "Search")
+        .scrollDismissesKeyboard(.interactively)
         .disabled(busy)
     }
     private func chip(_ value: CategoryId?, title: LocalizedStringKey) -> some View {

@@ -84,7 +84,7 @@ struct RankProgress: View {
             GeometryReader { geometry in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Palette.surface2)
-                    Capsule().fill(Palette.red).frame(width: geometry.size.width * fraction)
+                    Capsule().fill(Palette.red).frame(width: geometry.size.width.isFinite ? max(0, geometry.size.width * fraction) : 0)
                 }
             }.frame(height: Spacing.sp2)
             Text(verbatim: "\(completed)/\(total)").rankFont(.micro).monospacedDigit()

@@ -15,13 +15,6 @@ struct PasteListView: View {
                 VStack(alignment: .leading, spacing: Spacing.sp4) {
                     Text("Paste a list").rankFont(.h1)
                     Text("Enter one item per line, or separate items with commas.").rankFont(.body).foregroundStyle(Palette.ink2)
-                    TextEditor(text: $input)
-                        .rankFont(.body).scrollContentBackground(.hidden)
-                        .padding(Spacing.sp2).frame(minHeight: 160)
-                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.md))
-                        .overlay(RoundedRectangle(cornerRadius: Radius.md).strokeBorder(Palette.line))
-                        .accessibilityLabel("List text")
-                        .accessibilityIdentifier("pasteInput")
                     Text(verbatim: String(format: RankCopy.localized("paste.found", locale: locale), locale: locale, parsed.items.count))
                         .rankFont(.h3).accessibilityIdentifier("pasteCount")
                     if parsed.duplicatesSkipped > 0 {
@@ -35,6 +28,13 @@ struct PasteListView: View {
                         Text(verbatim: String(format: RankCopy.localized("paste.paragraphs", locale: locale), locale: locale, parsed.paragraphsSkipped))
                             .rankFont(.small).foregroundStyle(Palette.ink2)
                     }
+                    TextEditor(text: $input)
+                        .rankFont(.body).scrollContentBackground(.hidden)
+                        .padding(Spacing.sp2).frame(minHeight: Spacing.sp8 * 2)
+                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.md))
+                        .overlay(RoundedRectangle(cornerRadius: Radius.md).strokeBorder(Palette.line))
+                        .accessibilityLabel("List text")
+                        .accessibilityIdentifier("pasteInput")
                     ForEach(Array(parsed.items.enumerated()), id: \.offset) { _, item in
                         HStack(spacing: Spacing.sp2) {
                             if let emoji = item.emoji { Text(verbatim: emoji).accessibilityHidden(true) }

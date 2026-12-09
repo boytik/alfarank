@@ -144,7 +144,7 @@ struct HomeView:View {
             Button("New list",action:onNew).buttonStyle(RankButtonStyle(kind: .secondary)).accessibilityIdentifier("emptyNewList")
         }
         .multilineTextAlignment(.center)
-        .padding(.vertical,Spacing.sp8)
+        .padding(.vertical,Spacing.sp4)
         .foregroundStyle(Palette.ink)
     }
     private func listCard(_ list:RankList)->some View {

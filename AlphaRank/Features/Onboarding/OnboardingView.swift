@@ -57,7 +57,7 @@ struct OnboardingView: View {
                 Image(systemName: "bolt.fill").foregroundStyle(Palette.gold).accessibilityHidden(true)
                 demoCard(1, selected: !demoHighlight)
             }.accessibilityHidden(true)
-            Button("Try a duel") { advance(1) }.buttonStyle(RankButtonStyle())
+            Button("Try a duel") { advance(1) }.buttonStyle(RankButtonStyle()).accessibilityIdentifier("tryDuel")
             Button("I have a list") { finish(.newList) }.buttonStyle(RankButtonStyle(kind: .secondary))
         }
         .task {
@@ -83,12 +83,16 @@ struct OnboardingView: View {
                 Text(verbatim: "VS").rankFont(.h3)
                 trialButton(round + 1)
             } else {
-                Image(systemName: "crown.fill").rankFont(.display).foregroundStyle(Palette.gold).accessibilityHidden(true)
+                HStack(spacing: Spacing.sp4) {
+                    if !reducedMotion { Image(systemName: "party.popper.fill").rankFont(.h1).foregroundStyle(Palette.blue) }
+                    Image(systemName: "crown.fill").rankFont(.display).foregroundStyle(Palette.gold)
+                    if !reducedMotion { Image(systemName: "sparkles").rankFont(.h1).foregroundStyle(Palette.red) }
+                }.accessibilityHidden(true)
                 Text("Your Alpha").rankFont(.h1)
                 demoCard(winner, selected: true)
                 Text(LocalizedStringKey(foods[winner])).rankFont(.display)
                 Text("That's the whole idea.").rankFont(.body)
-                Button("Make my list") { advance(2) }.buttonStyle(RankButtonStyle())
+                Button("Make my list") { advance(2) }.buttonStyle(RankButtonStyle()).accessibilityIdentifier("makeMyList")
             }
         }
     }
@@ -111,7 +115,7 @@ struct OnboardingView: View {
             explain("plus.rectangle.on.rectangle", "Add anything", "Type it, paste it, or pick a ready-made list.")
             explain("bolt.fill", "Duel two at a time", "No dragging fifteen things around. Just tap what you like more.")
             explain("crown.fill", "Meet your Alpha", "A full ranking with tiers, stats and a card to share.")
-            Button("Continue") { advance(3) }.buttonStyle(RankButtonStyle())
+            Button("Continue") { advance(3) }.buttonStyle(RankButtonStyle()).accessibilityIdentifier("onboardingContinue")
         }
     }
     private func explain(_ icon: String, _ title: LocalizedStringKey, _ detail: LocalizedStringKey) -> some View {
@@ -151,7 +155,7 @@ struct OnboardingView: View {
             Button("Continue") {
                 nameFocused = false
                 advance(4, categories: categories, name: name)
-            }.buttonStyle(RankButtonStyle())
+            }.buttonStyle(RankButtonStyle()).accessibilityIdentifier("onboardingContinue")
         }
     }
     private var recommendation: some View {
@@ -165,7 +169,7 @@ struct OnboardingView: View {
                     Text(verbatim: RankCopy.estimate(items: template.items.count, duels: template.estimatedDuels, locale: locale)).rankFont(.body)
                 }
             }
-            Button("Rank this list") { finish(nil, template: template) }.buttonStyle(RankButtonStyle())
+            Button("Rank this list") { finish(nil, template: template) }.buttonStyle(RankButtonStyle()).accessibilityIdentifier("rankRecommended")
             Button("Choose another") { finish(.templates) }.buttonStyle(RankButtonStyle(kind: .secondary))
             Button("Start from scratch") { finish(.newList) }.buttonStyle(RankButtonStyle(kind: .ghost))
         }

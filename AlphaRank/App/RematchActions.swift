@@ -35,8 +35,7 @@ extension AppStore {
                 outcome = .moved(item: winner, from: original, to: (result.order.firstIndex(of: winner) ?? 0) + 1)
             }
             candidate.lists[index] = list
-            candidate.profile.totals.duels += 1
-            candidate.profile.totals.timeMs += max(0, decisionMs)
+            accrueDuel(&candidate.profile, at: Date(timeIntervalSince1970: Double(time) / 1000), decisionMs: decisionMs, tied: false)
             return await commit(candidate) ? outcome : nil
         } else {
             for index in list.duels.indices where pairKey(list.duels[index].aId, list.duels[index].bId) == pairKey(item, opponent) {
@@ -45,8 +44,7 @@ extension AppStore {
             list.duels.append(Duel(aId: item, bId: opponent, winnerId: nil, decisionMs: max(0, decisionMs), mode: .rematch, kind: .insert, round: 0, createdAt: time))
             list.updatedAt = time
             candidate.lists[index] = list
-            candidate.profile.totals.duels += 1; candidate.profile.totals.ties += 1
-            candidate.profile.totals.timeMs += max(0, decisionMs)
+            accrueDuel(&candidate.profile, at: Date(timeIntervalSince1970: Double(time) / 1000), decisionMs: decisionMs, tied: true)
             return await commit(candidate) ? .tied : nil
         }
     }

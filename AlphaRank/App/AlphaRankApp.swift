@@ -4,7 +4,6 @@ import SwiftUI
 struct AlphaRankApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @State private var store = AppStore()
-    @FocusState private var nameFocused: Bool
     @State private var selection = 0
     @State private var path: [Route] = []
     @State private var noticeIDs:[ID]=[]
@@ -83,17 +82,7 @@ struct AlphaRankApp: App {
                 }
                 .tabItem { Label("My lists", systemImage: "list.bullet.rectangle") }.tag(0)
                 NavigationStack {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: Spacing.sp4) {
-                            Text("Profile").rankFont(.h1)
-                            if !store.data.lists.contains(where: { $0.status == .done }) {
-                                RankCard { Text("Finish your first ranking to see stats").rankFont(.body).foregroundStyle(Palette.ink2) }
-                            }
-                            TextField("Name", text: $store.name).textFieldStyle(.roundedBorder)
-                                .focused($nameFocused).submitLabel(.done).onSubmit { nameFocused = false }
-                                .frame(minHeight: 44)
-                        }.padding(Spacing.sp4).frame(maxWidth: 520)
-                    }.background(ArenaBackground()).navigationTitle("Profile")
+                    ProfileView(store: store)
                 }.tabItem { Label("Profile", systemImage: "person.crop.circle") }.tag(1)
                 NavigationStack {
                     ScrollView {

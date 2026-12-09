@@ -52,6 +52,9 @@ final class AppStore {
         guard !loaded else { return }
         do {
             data = try await repository.load()
+            var upgraded = data
+            backfillProfile(&upgraded)
+            if upgraded != data { try await repository.save(upgraded); data = upgraded }
             // Existing libraries predate onboarding; do not interrupt their users.
             if !data.onboarding.done && !data.lists.isEmpty {
                 data.onboarding = OnboardingState(step: 5, done: true)

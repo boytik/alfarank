@@ -110,9 +110,7 @@ extension AppStore {
                          mode: .classic, kind: ask.kind, round: ask.round, createdAt: time)
         list.duels.append(value)
         list.updatedAt = time
-        candidate.profile.totals.duels += 1
-        candidate.profile.totals.timeMs += value.decisionMs
-        if winner == nil { candidate.profile.totals.ties += 1 }
+        accrueDuel(&candidate.profile, at: Date(timeIntervalSince1970: Double(time) / 1000), decisionMs: value.decisionMs, tied: winner == nil)
         let next = plan(snapshot(list))
         if case .done(let done) = next {
             let initial = list.phase == .rank
@@ -123,7 +121,7 @@ extension AppStore {
             }
             if initial {
                 list.completedAt = time
-                candidate.profile.totals.listsDone += 1
+                accrueCompletion(&candidate.profile, challenge: list.source == .challenge)
             }
         }
         candidate.lists[index] = list

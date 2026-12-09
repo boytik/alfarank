@@ -116,6 +116,13 @@ extension AppStore {
         let next = plan(snapshot(list))
         if case .done(let done) = next {
             let initial = list.phase == .rank
+            if !initial, var cuts = list.tierCuts {
+                let pending = Set(list.pending)
+                for (position, itemID) in done.order.enumerated() where pending.contains(itemID) {
+                    cuts = tierCutsAfterInsertion(cuts, position: position + 1) ?? tierCounts(done.order.count)
+                }
+                list.tierCuts = cuts
+            }
             list.order = done.order
             list.phase = nil
             list.pending = []
@@ -224,5 +231,31 @@ extension AppStore {
         for index in list.items.indices { list.items[index].unranked = false; list.items[index].seed = index + 1 }
         candidate.lists[index] = list
         return await commit(candidate)
+    }
+}
+
+extension AppStore {
+    func setTierCuts(_ id: ID, cuts: [Int]?) async -> Bool {
+        guard let index = data.lists.firstIndex(where: { $0.id == id && $0.status == .done }) else { return false }
+        let list = data.lists[index]
+        if let cuts {
+            guard cuts.count == 4, cuts[0] >= 1, cuts.allSatisfy({ $0 >= 0 }), cuts.reduce(0,+) == list.visibleOrder.count else { return false }
+        }
+        var candidate = data
+        candidate.lists[index].tierCuts = cuts
+        candidate.lists[index].updatedAt = timestamp()
+        return await commit(candidate)
+    }
+
+    func shiftTierBoundary(_ id: ID, boundary: Int, delta: Int) async -> Bool {
+        guard let list = list(id), (1...3).contains(boundary), delta != 0 else { return false }
+        var cuts = rankTierCounts(list)
+        let previous = boundary - 1
+        let minimum = previous == 0 ? 1 : 0
+        let shift = min(cuts[boundary], max(minimum - cuts[previous], delta))
+        guard shift != 0 else { return false }
+        cuts[previous] += shift
+        cuts[boundary] -= shift
+        return await setTierCuts(id, cuts: cuts)
     }
 }

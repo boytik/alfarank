@@ -90,7 +90,7 @@ struct RankingView:View {
             .listSectionSpacing(Spacing.sp3)
             .scrollContentBackground(.hidden)
             .background(ArenaBackground())
-            .coachMarks(store, tips: [.rankingDrag])
+            .coachMarks(store, tips: [.rankingDrag, .rankingTiers])
             .navigationTitle("Ranking").navigationBarTitleDisplayMode(.inline)
             .environment(\.editMode,.constant(moving ? .active : .inactive))
             .toolbar {
@@ -103,6 +103,11 @@ struct RankingView:View {
                             Task { if await store.archiveList(id, archived: true) { onRestart() } }
                         }
                         Button("Replay reveal", systemImage: "crown", action: onReplay)
+                        if list.tierCuts != nil {
+                            Button("Reset to automatic", systemImage: "arrow.counterclockwise") {
+                                Task { _ = await store.setTierCuts(id, cuts: nil) }
+                            }
+                        }
                         Button("Reset ranking", systemImage: "arrow.counterclockwise", role: .destructive) { confirmReset = true }
                         Button("Delete", systemImage: "trash", role: .destructive) { confirmDelete = true }
                     } label: { Image(systemName: "ellipsis.circle").frame(minWidth: 44, minHeight: 44) }
@@ -187,9 +192,12 @@ struct RankingView:View {
                     TierBadge(tier:tier)
                     Text(verbatim:count.formatted(.number.locale(locale))).rankFont(.micro).foregroundStyle(Palette.ink2)
                     Rectangle().fill(Palette.line).frame(height:1)
+                    if let boundary = Tier.allCases.firstIndex(of: tier), boundary > 0 {
+                        tierHandle(boundary, tier: tier)
+                    }
                 }
-                .padding(.vertical,Spacing.sp2)
-                .accessibilityElement(children:.ignore)
+                .padding(.vertical,Spacing.sp1)
+                .accessibilityElement(children:.contain)
                 .accessibilityLabel(Text(verbatim:RankCopy.tierCount(tier,count:count,locale:locale)))
                 .accessibilityIdentifier("tierHeader-"+tier.rawValue)
             }
@@ -231,6 +239,25 @@ struct RankingView:View {
             }
         }
         .foregroundStyle(Palette.ink)
+    }
+    private func tierHandle(_ boundary: Int, tier: Tier) -> some View {
+        Image(systemName: "line.3.horizontal.decrease")
+            .foregroundStyle(Palette.ink2).frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 8).onEnded { value in
+                let amount = Int((value.translation.height / 56).rounded())
+                if amount != 0 { Task { _ = await store.shiftTierBoundary(id, boundary: boundary, delta: amount) } }
+            })
+            .accessibilityLabel("Tier boundary")
+            .accessibilityValue(Text(verbatim: tier.rawValue))
+            .accessibilityIdentifier("tierBoundary-\(boundary)")
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: Task { _ = await store.shiftTierBoundary(id, boundary: boundary, delta: 1) }
+                case .decrement: Task { _ = await store.shiftTierBoundary(id, boundary: boundary, delta: -1) }
+                @unknown default: break
+                }
+            }
     }
     private func rankRecord(_ record: Record) -> String { "\(record.wins)–\(record.losses)–\(record.ties)" }
     private func duplicate(_ list: RankList, rerank: Bool) {

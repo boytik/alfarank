@@ -3408,6 +3408,38 @@
           }
         }
       }
+    },
+    "Reset to automatic": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset to automatic"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вернуть автоматические тиры"
+          }
+        }
+      }
+    },
+    "Tier boundary": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tier boundary"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Граница тира"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

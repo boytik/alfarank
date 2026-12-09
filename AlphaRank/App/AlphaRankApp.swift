@@ -10,6 +10,7 @@ struct AlphaRankApp: App {
     @State private var noticeIDs:[ID]=[]
     @State private var noticeListID:ID?
     @State private var noticeRematchOrigin: Int?
+    @State private var shareSelection: ShareSelection?
     var body: some Scene {
         WindowGroup {
             @Bindable var store = store
@@ -68,14 +69,14 @@ struct AlphaRankApp: App {
                                     }
                                 })
                             case .reveal(let id):
-                                RevealView(store: store, id: id, onRanking: { path = [.ranking(id)] }, onShare: { path = [.ranking(id), .share(id)] })
+                                RevealView(store: store, id: id, onRanking: { path = [.ranking(id)] }, onShare: { path = [.ranking(id)]; shareSelection = ShareSelection(id: id) })
                             case .ranking(let id):
                                 RankingView(store:store,id:id,noticeIDs:noticeListID==id ? noticeIDs:[], rematchOrigin: noticeListID == id ? noticeRematchOrigin : nil,
                                     onDismissNotice:{ noticeIDs=[];noticeListID=nil;noticeRematchOrigin=nil },
-                                    onStartInsertion:{ path=[.duel(id)] }, onEdit: { path.append(.edit(id)) }, onRestart: { path = [] }, onReplay: { path = [.reveal(id)] }, onShare: { path.append(.share(id)) }, onStats: { path.append(.stats(id)) },
+                                    onStartInsertion:{ path=[.duel(id)] }, onEdit: { path.append(.edit(id)) }, onRestart: { path = [] }, onReplay: { path = [.reveal(id)] }, onShare: { shareSelection = ShareSelection(id: id) }, onStats: { path.append(.stats(id)) },
                                     onRerank: { path = [.start($0)] }, onDuplicate: { path = [.edit($0)] })
                             case .stats(let id): StatsView(store: store, id: id, onRestart: { path = [] })
-                            case .share: SharePreview()
+                            case .share(let id): ShareRankingView(store: store, id: id)
                             default: page(route.title,routes:route.next)
                             }
                         }
@@ -138,6 +139,7 @@ struct AlphaRankApp: App {
                     }.background(ArenaBackground()).navigationTitle("Settings")
                 }.tabItem { Label("Settings", systemImage: "gearshape") }.tag(2)
             }
+            .sheet(item: $shareSelection) { selection in ShareRankingView(store: store, id: selection.id) }
             .environment(\.locale, Locale(identifier: store.language.rawValue))
             .tint(Palette.redText)
             .preferredColorScheme(store.theme.colorScheme)
@@ -193,8 +195,4 @@ struct AlphaRankApp: App {
         }.background(ArenaBackground()).navigationTitle(title).navigationBarTitleDisplayMode(.inline)
     }
 }
-private struct SharePreview: View {
-    var body: some View {
-        Text("Share").rankFont(.h1).frame(maxWidth: .infinity, maxHeight: .infinity).background(ArenaBackground())
-    }
-}
+private struct ShareSelection: Identifiable { let id: ID }

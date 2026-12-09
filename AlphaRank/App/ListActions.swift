@@ -198,7 +198,7 @@ extension AppStore {
 
 extension AppStore {
     func discardPhotoIfUnreferenced(_ key: String) async {
-        guard !data.lists.contains(where: { $0.items.contains { $0.photo == key } }),
+        guard recoveryFiles.isEmpty, !data.lists.contains(where: { $0.items.contains { $0.photo == key } }),
               pendingDeletion?.items.contains(where: { $0.photo == key }) != true else { return }
         try? await photos.remove(key)
     }

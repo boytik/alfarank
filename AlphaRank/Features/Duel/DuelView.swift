@@ -52,6 +52,10 @@ struct DuelView: View {
                     }
                     .padding(Spacing.sp4).frame(maxWidth:520)
                     .frame(minHeight:geometry.size.height,alignment:.top)
+                } else if controller.invalid {
+                    StateRecoveryView(store: store, restart: onPause)
+                } else if !controller.finished {
+                    ProgressView()
                 }
             }
             .scrollIndicators(.hidden)

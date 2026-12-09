@@ -19,6 +19,7 @@ struct OnboardingView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.sp5) {
+                RecoveryBanner(store: store)
                 HStack {
                     RankProgress(completed: step + 1, total: 5)
                     Button("Skip") { finish(nil) }

@@ -5,6 +5,7 @@ struct PreDuelView: View {
     let id: ID
     let onDuel: () -> Void
     let onEdit: () -> Void
+    let onRestart: () -> Void
     @Environment(\.locale) private var locale
     @State private var confirmRestart=false
     @State private var busy=false
@@ -78,7 +79,7 @@ struct PreDuelView: View {
                 Button("Start over",role:.destructive) { proceed(restart:true) }
                 Button("Cancel",role:.cancel) {}
             } message: { Text("Your answers for this ranking will be removed.") }
-        } else { RecoveryView(title:"List not found") {} }
+        } else { StateRecoveryView(store: store, restart: onRestart) }
     }
     private func header(_ list:RankList) -> some View {
         VStack(alignment:.leading,spacing:Spacing.sp3) {

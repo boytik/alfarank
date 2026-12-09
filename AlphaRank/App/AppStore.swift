@@ -9,6 +9,9 @@ final class AppStore {
     private(set) var saveFailed = false
     private(set) var mutationFailed = false
     private(set) var mutationBusy = false
+    private(set) var storageFull = false
+    private(set) var recoveryFiles: [URL] = []
+    private(set) var rawDataURL: URL?
     var pendingDeletion: RankList?
     @ObservationIgnored var deletionTask: Task<Void, Never>?
     @ObservationIgnored private let repository: DataRepository
@@ -45,13 +48,27 @@ final class AppStore {
                 data.onboarding = OnboardingState(step: 5, done: true)
                 try await repository.save(data)
             }
-            loaded = true; loadFailed = false
+            recoveryFiles = try await repository.recoveryFiles()
+            rawDataURL = await repository.existingDataURL()
             let referenced = Set(data.lists.flatMap { $0.items.compactMap(\.photo) })
-            if let keys = try? await photos.list() {
+            if recoveryFiles.isEmpty, let keys = try? await photos.list() {
                 for key in keys where !referenced.contains(key) { try? await photos.remove(key) }
             }
+            loaded = true; loadFailed = false; storageFull = false
         }
-        catch { loadFailed = true }
+        catch {
+            rawDataURL = await repository.existingDataURL()
+            recoveryFiles = (try? await repository.recoveryFiles()) ?? []
+            storageFull = Self.isStorageFull(error)
+            loadFailed = true
+        }
+    }
+    private static func isStorageFull(_ error: Error) -> Bool {
+        let ns = error as NSError
+        if ns.domain == NSCocoaErrorDomain && ns.code == NSFileWriteOutOfSpaceError { return true }
+        if ns.domain == NSPOSIXErrorDomain && ns.code == 28 { return true }
+        if let underlying = ns.userInfo[NSUnderlyingErrorKey] as? NSError { return isStorageFull(underlying) }
+        return false
     }
     private func scheduleSave() {
         pendingSave?.cancel()
@@ -77,10 +94,13 @@ final class AppStore {
         do {
             try await repository.save(candidate)
             data = candidate
+            rawDataURL = repository.dataURL
+            storageFull = false
             saveFailed = false
             mutationFailed = false
             return true
         } catch {
+            storageFull = Self.isStorageFull(error)
             mutationFailed = true
             return false
         }
@@ -90,7 +110,7 @@ final class AppStore {
         guard loaded, !mutationBusy else { return false }
         pendingSave?.cancel()
         pendingSave = nil
-        do { try await repository.save(data); saveFailed = false; return true }
-        catch { saveFailed = true; return false }
+        do { try await repository.save(data); rawDataURL = repository.dataURL; storageFull = false; saveFailed = false; return true }
+        catch { storageFull = Self.isStorageFull(error); saveFailed = true; return false }
     }
 }

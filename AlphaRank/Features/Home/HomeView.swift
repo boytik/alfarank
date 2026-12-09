@@ -20,6 +20,7 @@ struct HomeView:View {
     var body:some View {
         ScrollView {
             VStack(spacing:Spacing.sp5) {
+                RecoveryBanner(store: store)
                 HStack(spacing: Spacing.sp2) {
                     Image(systemName: "magnifyingglass").foregroundStyle(Palette.ink2).accessibilityHidden(true)
                     TextField("Search", text: $query).rankFont(.body).accessibilityIdentifier("librarySearch")

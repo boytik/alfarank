@@ -7,6 +7,7 @@ struct RankingView:View {
     let onDismissNotice:()->Void
     let onStartInsertion:()->Void
     let onEdit:()->Void
+    let onRestart:()->Void
     @Environment(\.locale) private var locale
     @State private var moving=false
     @State private var busy=false
@@ -105,7 +106,7 @@ struct RankingView:View {
             .sheet(isPresented:$addSheet) {
                 AddItemsView(store:store,list:list,replaceManualOrder:replaceManual,onStarted:onStartInsertion)
             }
-        } else { RecoveryView(title:"List not found") {} }
+        } else { StateRecoveryView(store: store, restart: onRestart) }
     }
     private func notice(_ list:RankList)->String? {
         guard let first=noticeIDs.first,let item=list.items.first(where:{$0.id==first}),let position=list.order.firstIndex(of:first) else { return nil }

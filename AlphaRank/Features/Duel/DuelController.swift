@@ -19,6 +19,7 @@ final class DuelController {
     private(set) var busy=false
     private(set) var selection: DuelSelection?
     private(set) var finished=false
+    private(set) var invalid=false
     private(set) var completedCount=0
     private(set) var totalCount=0
     private(set) var insertedIDs:[ID]=[]
@@ -37,8 +38,10 @@ final class DuelController {
         guard case .ask(let ask)?=store.currentPlan(id) else {
             pair=nil
             finished=store.list(id)?.status == .done
+            invalid = !finished
             return
         }
+        invalid = false
         let oriented=store.displayedPair(id,ask:ask)
         pair=DisplayedDuel(ask:ask,top:oriented.top,bottom:oriented.bottom)
         shownAt = .now

@@ -18,7 +18,11 @@ struct AlphaRankApp: App {
                 }
                 .environment(\.locale, Locale(identifier: store.language.rawValue))
                 .tint(Palette.redText).preferredColorScheme(store.theme.colorScheme)
-                .alert("Unable to save data", isPresented: Binding(get: { store.mutationFailed }, set: { if !$0 { store.clearMutationFailure() } })) { Button("OK") { store.clearMutationFailure() } }
+                .alert("Unable to save data", isPresented: Binding(get: { store.mutationFailed }, set: { if !$0 { store.clearMutationFailure() } })) {
+                    Button("OK") { store.clearMutationFailure() }
+                } message: {
+                    if store.storageFull { Text("Storage is full — export a backup and remove some photos") }
+                }
                 .onOpenURL { url in
                     if let route = Route(url: url) { Task { if await store.completeOnboarding() { selection = 0; path = [route] } } }
                 }
@@ -46,11 +50,11 @@ struct AlphaRankApp: App {
                                         if store.list(id)?.status == .draft { path = [.edit(id)] }
                                         else if !path.isEmpty { path.removeLast() }
                                     })
-                                } else { page(route.title,routes:[]) }
+                                } else { StateRecoveryView(store: store) { path = [] } }
                             case .templates:
                                 TemplatesView(store:store,onUse:{ path.append(.edit($0)) })
                             case .start(let id):
-                                PreDuelView(store:store,id:id,onDuel:{ path.append(.duel(id)) }, onEdit: { path.append(.edit(id)) })
+                                PreDuelView(store:store,id:id,onDuel:{ path.append(.duel(id)) }, onEdit: { path.append(.edit(id)) }, onRestart: { path = [] })
                             case .duel(let id):
                                 DuelView(store:store,id:id,onPause:{ path=[] },onFinished:{ inserted in
                                     if store.list(id)?.status == .done {
@@ -60,7 +64,7 @@ struct AlphaRankApp: App {
                             case .ranking(let id):
                                 RankingView(store:store,id:id,noticeIDs:noticeListID==id ? noticeIDs:[],
                                     onDismissNotice:{ noticeIDs=[];noticeListID=nil },
-                                    onStartInsertion:{ path=[.duel(id)] }, onEdit: { path.append(.edit(id)) })
+                                    onStartInsertion:{ path=[.duel(id)] }, onEdit: { path.append(.edit(id)) }, onRestart: { path = [] })
                             case .share: SharePreview()
                             default: page(route.title,routes:route.next)
                             }
@@ -71,6 +75,9 @@ struct AlphaRankApp: App {
                     ScrollView {
                         VStack(alignment: .leading, spacing: Spacing.sp4) {
                             Text("Profile").rankFont(.h1)
+                            if !store.data.lists.contains(where: { $0.status == .done }) {
+                                RankCard { Text("Finish your first ranking to see stats").rankFont(.body).foregroundStyle(Palette.ink2) }
+                            }
                             TextField("Name", text: $store.name).textFieldStyle(.roundedBorder)
                                 .focused($nameFocused).submitLabel(.done).onSubmit { nameFocused = false }
                                 .frame(minHeight: 44)
@@ -80,6 +87,15 @@ struct AlphaRankApp: App {
                 NavigationStack {
                     ScrollView {
                         VStack(alignment: .leading, spacing: Spacing.sp4) {
+                            RecoveryBanner(store: store)
+                            ForEach(store.recoveryFiles, id: \.self) { url in
+                                ShareLink(item: url) {
+                                    VStack(alignment: .leading) {
+                                        Label("Export recovered data", systemImage: "square.and.arrow.up")
+                                        Text(verbatim: url.lastPathComponent).rankFont(.micro)
+                                    }
+                                }.buttonStyle(RankButtonStyle(kind: .secondary))
+                            }
                             Text("Theme").rankFont(.h2)
                             RankCard {
                                 VStack(spacing: Spacing.sp2) {
@@ -109,13 +125,14 @@ struct AlphaRankApp: App {
                 if store.mutationFailed { Button("OK") { store.clearMutationFailure() } }
                 else { Button("Retry") { Task { await store.flushSave() } } }
             } message: {
-                if store.mutationFailed { Text("Your change was not saved. Please try again.") }
+                if store.storageFull { Text("Storage is full — export a backup and remove some photos") }
+                else if store.mutationFailed { Text("Your change was not saved. Please try again.") }
             }
             .onOpenURL { url in
                 if let route = Route(url: url) { selection = 0; path = [route] }
             }
             } else if store.loadFailed {
-                RecoveryView(title: "Unable to load data") { Task { await store.load() } }
+                StateRecoveryView(store: store) { Task { await store.load() } }
             }
             else {
                 ProgressView().task {

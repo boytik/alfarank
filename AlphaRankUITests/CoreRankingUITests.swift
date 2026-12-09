@@ -50,12 +50,12 @@ final class CoreRankingUITests:XCTestCase {
         let app=XCUIApplication()
         app.launchEnvironment["ALPHARANK_TEST_STORE"]=UUID().uuidString
         app.launch()
-        if app.buttons["onboardingSkip"].waitForExistence(timeout: 3) { app.buttons["onboardingSkip"].tap() }
-        XCTAssertTrue(app.buttons["emptyNewList"].waitForExistence(timeout:10))
+        if app.buttons["onboardingSkip"].existsOrWait(timeout: 3) { app.buttons["onboardingSkip"].tap() }
+        XCTAssertTrue(app.buttons["emptyNewList"].existsOrWait(timeout:10))
         capture("01 empty library",app)
         app.buttons["emptyNewList"].tap()
         let title=app.textFields["listTitle"]
-        XCTAssertTrue(title.waitForExistence(timeout:5))
+        XCTAssertTrue(title.existsOrWait(timeout:5))
         title.tap();title.typeText("Eight favorites")
         if app.buttons["Done"].exists { app.buttons["Done"].firstMatch.tap() }
         let names=["Pizza","Sushi","Burger","Tacos","Pasta","Curry","Ramen","Salad"]
@@ -65,11 +65,11 @@ final class CoreRankingUITests:XCTestCase {
             reveal(add,in:app)
             add.tap()
             let field=app.textFields["itemName-\(index)"]
-            if !field.waitForExistence(timeout:2) {
+            if !field.existsOrWait(timeout:2) {
                 reveal(add,in:app)
                 add.tap()
             }
-            XCTAssertTrue(field.waitForExistence(timeout:5))
+            XCTAssertTrue(field.existsOrWait(timeout:5))
             if !field.isHittable { reveal(field,in:app) }
             field.tap();field.typeText(name+"\n")
             if index==0 { XCTAssertFalse(app.buttons["startRanking"].isEnabled) }
@@ -77,7 +77,7 @@ final class CoreRankingUITests:XCTestCase {
         capture("02 list editor",app)
         XCTAssertTrue(app.buttons["startRanking"].isEnabled)
         app.buttons["startRanking"].tap()
-        XCTAssertTrue(app.buttons["startDueling"].waitForExistence(timeout:5))
+        XCTAssertTrue(app.buttons["startDueling"].existsOrWait(timeout:5))
         capture("03 pre-duel",app)
         app.buttons["startDueling"].tap()
         guard readyOrDone(app) else { return }
@@ -93,9 +93,9 @@ final class CoreRankingUITests:XCTestCase {
         XCTAssertEqual(pair.count,2)
         app.terminate();app.launch()
         let card=firstCard(app)
-        XCTAssertTrue(card.waitForExistence(timeout:10))
+        XCTAssertTrue(card.existsOrWait(timeout:10))
         card.tap()
-        XCTAssertTrue(app.buttons["continueDueling"].waitForExistence(timeout:5))
+        XCTAssertTrue(app.buttons["continueDueling"].existsOrWait(timeout:5))
         app.buttons["continueDueling"].tap()
         guard readyOrDone(app) else { return }
         XCTAssertEqual(Set([top.label,bottom.label]),pair,"The same unanswered pair must be restored")
@@ -108,10 +108,10 @@ final class CoreRankingUITests:XCTestCase {
             top.tap();answered+=1
         }
         guard readyOrDone(app) else { return }
-        XCTAssertTrue(app.navigationBars["Ranking"].waitForExistence(timeout:8))
+        XCTAssertTrue(app.navigationBars["Ranking"].existsOrWait(timeout:8))
         XCTAssertTrue((12...17).contains(answered))
         let summary=app.staticTexts["rankingSummary"]
-        XCTAssertTrue(summary.waitForExistence(timeout:5))
+        XCTAssertTrue(summary.existsOrWait(timeout:5))
         XCTAssertTrue(summary.label.contains("8 items"))
         XCTAssertTrue(summary.label.contains("\(answered) duels"))
         capture("05 ranking",app)
@@ -126,32 +126,32 @@ final class CoreRankingUITests:XCTestCase {
             XCTAssertTrue(row.label.hasSuffix("tier "+tier),row.label)
         }
         app.terminate();app.launch()
-        XCTAssertTrue(firstCard(app).waitForExistence(timeout:10))
+        XCTAssertTrue(firstCard(app).existsOrWait(timeout:10))
         firstCard(app).tap()
-        XCTAssertTrue(app.navigationBars["Ranking"].waitForExistence(timeout:5))
+        XCTAssertTrue(app.navigationBars["Ranking"].existsOrWait(timeout:5))
         reveal(rankRow(1,app),in:app)
         XCTAssertEqual(rankRow(1,app).label, originalFirst)
         app.buttons["rankActions-1"].tap()
         app.buttons["Move down"].tap()
-        XCTAssertTrue(app.buttons["resetOrder"].waitForExistence(timeout:5))
+        XCTAssertTrue(app.buttons["resetOrder"].existsOrWait(timeout:5))
         reveal(rankRow(1,app),in:app)
         let changed=rankRow(1,app).label
         XCTAssertNotEqual(changed,originalFirst)
         app.terminate();app.launch()
-        XCTAssertTrue(firstCard(app).waitForExistence(timeout:10))
+        XCTAssertTrue(firstCard(app).existsOrWait(timeout:10))
         firstCard(app).tap()
-        XCTAssertTrue(app.buttons["resetOrder"].waitForExistence(timeout:5))
+        XCTAssertTrue(app.buttons["resetOrder"].existsOrWait(timeout:5))
         reveal(rankRow(1,app),in:app)
         XCTAssertEqual(rankRow(1,app).label,changed)
         app.buttons["addItems"].tap()
-        XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout:5))
+        XCTAssertTrue(app.buttons["Cancel"].existsOrWait(timeout:5))
         app.buttons["Cancel"].tap()
         XCTAssertTrue(app.buttons["resetOrder"].exists)
         app.buttons["resetOrder"].tap()
         XCTAssertTrue(wait("Reset order did not restore first rank"){rankRow(1,app).label==originalFirst})
         app.buttons["addItems"].tap()
         let input=app.textFields["Item name"].firstMatch
-        XCTAssertTrue(input.waitForExistence(timeout:5))
+        XCTAssertTrue(input.existsOrWait(timeout:5))
         input.tap();input.typeText("Ice cream\n")
         app.buttons["startInsertion"].tap()
         guard readyOrDone(app) else { return }
@@ -161,7 +161,7 @@ final class CoreRankingUITests:XCTestCase {
             if app.navigationBars["Ranking"].exists { break }
             top.tap();insertedAnswers+=1
         }
-        XCTAssertTrue(app.navigationBars["Ranking"].waitForExistence(timeout:8))
+        XCTAssertTrue(app.navigationBars["Ranking"].existsOrWait(timeout:8))
         XCTAssertLessThanOrEqual(insertedAnswers,4)
         XCTAssertTrue(summary.label.contains("9 items"))
         capture("06 inserted result",app)

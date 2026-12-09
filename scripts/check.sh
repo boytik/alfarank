@@ -1,13 +1,42 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+mode="${1:-full}"
+if [[ "$mode" != full && "$mode" != fast ]] || (( $# > 1 )); then
+  echo "Usage: $0 [full|fast]" >&2
+  exit 2
+fi
 swift scripts/check-localizations.swift
 if [[ -z "${DESTINATION:-}" ]]; then
   id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next((x["udid"] for k in sorted(d,reverse=True) for x in d[k] if x["name"].startswith("iPhone") and x.get("isAvailable") and x["state"]=="Booted"), next((x["udid"] for k in sorted(d,reverse=True) for x in d[k] if x["name"].startswith("iPhone") and x.get("isAvailable")), "")))')
   [[ -n "$id" ]] || { echo "No available iPhone simulator. Install an iOS runtime or set DESTINATION."; exit 1; }
   DESTINATION="platform=iOS Simulator,id=$id"
 fi
-xcodebuild -project AlphaRank.xcodeproj -scheme AlphaRank -destination "$DESTINATION" -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO build
+# Compile once with the test configuration, then run the already-built suite.
+# Parallel simulator workers keep every test enabled.
+workers="${CHECK_WORKERS:-2}"
+if [[ ! "$workers" =~ ^[1-9][0-9]*$ ]]; then
+  echo "CHECK_WORKERS must be a positive integer." >&2
+  exit 2
+fi
 
-rm -rf DerivedData/AlphaRank.xcresult
-xcodebuild -project AlphaRank.xcodeproj -scheme AlphaRank -destination "$DESTINATION" -derivedDataPath DerivedData -parallel-testing-enabled NO -enableCodeCoverage YES -resultBundlePath DerivedData/AlphaRank.xcresult CODE_SIGNING_ALLOWED=NO SWIFT_OPTIMIZATION_LEVEL=-O test
+common=(-project AlphaRank.xcodeproj -scheme AlphaRank -destination "$DESTINATION"
+  -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES
+  SWIFT_OPTIMIZATION_LEVEL=-O -enableCodeCoverage YES)
+parallel=(-parallel-testing-enabled NO)
+test_selection=()
+result="DerivedData/AlphaRank.xcresult"
+if [[ "$mode" == fast ]]; then
+  # Intermediate feedback: all unit tests, including the engine, repository and renderer.
+  # A full run is still required for a commit/phase checkpoint.
+  workers=1
+  test_selection=(-only-testing:AlphaRankTests)
+  result="DerivedData/AlphaRank-fast.xcresult"
+elif (( workers > 1 )); then
+  parallel=(-parallel-testing-enabled YES -parallel-testing-worker-count "$workers")
+fi
+
+echo "Checking AlphaRank ($mode): $DESTINATION ($workers test worker(s))"
+xcodebuild "${common[@]}" build-for-testing
+rm -rf "$result"
+xcodebuild "${common[@]}" "${parallel[@]}" ${test_selection[@]+"${test_selection[@]}"} -resultBundlePath "$result" test-without-building

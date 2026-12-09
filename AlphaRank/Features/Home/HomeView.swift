@@ -10,18 +10,33 @@ struct HomeView:View {
     @Environment(\.dynamicTypeSize) private var dynamicType
     @State private var deleteTarget:RankList?
     @State private var confirmDelete=false
-    private var lists:[RankList] {
-        store.data.lists.filter{$0.status != .archived}.sorted {
-            if $0.pinned != $1.pinned { return $0.pinned }
-            if $0.updatedAt != $1.updatedAt { return $0.updatedAt>$1.updatedAt }
-            return $0.id<$1.id
-        }
-    }
+    @State private var query = ""
+    @State private var filter = LibraryFilter.all
+    @State private var category: CategoryId?
+    @State private var sort = LibrarySort.recent
+    private var lists: [RankList] { store.library(query: query, filter: filter, category: category, sort: sort) }
     var body:some View {
         ScrollView {
             VStack(spacing:Spacing.sp5) {
+                HStack(spacing: Spacing.sp2) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(Palette.ink2).accessibilityHidden(true)
+                    TextField("Search", text: $query).rankFont(.body).accessibilityIdentifier("librarySearch")
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    if !query.isEmpty {
+                        Button { query = "" } label: {
+                            Image(systemName: "xmark.circle.fill").frame(width: 44, height: 44)
+                        }.accessibilityLabel("Clear search")
+                    }
+                }.padding(.horizontal, Spacing.sp3).frame(minHeight: 44)
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.sm))
+                filters
                 if lists.isEmpty {
-                    empty
+                    if store.data.lists.isEmpty && query.isEmpty && filter == .all && category == nil { empty }
+                    else {
+                        RankEmptyState(title: "Nothing found", message: "Try a different search.", actionTitle: "Clear search") {
+                            query = ""; filter = .all; category = nil
+                        }
+                    }
                 } else {
                     LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:Spacing.sp3,alignment:.top),count:dynamicType.isAccessibilitySize ? 1 : 2),spacing:Spacing.sp3) {
                         ForEach(lists) { list in listCard(list) }
@@ -31,8 +46,10 @@ struct HomeView:View {
             .padding(Spacing.sp4).frame(maxWidth:520)
             .frame(maxWidth:.infinity)
         }
+        .scrollDismissesKeyboard(.interactively)
         .background(ArenaBackground())
         .navigationTitle("My lists")
+
         .toolbar {
             ToolbarItem(placement:.topBarTrailing) {
                 Menu {
@@ -54,6 +71,44 @@ struct HomeView:View {
         } message: {
             if let deleteTarget { Text(verbatim:deleteTarget.title) }
         }
+    }
+    private var filters: some View {
+        VStack(spacing: Spacing.sp2) {
+            ScrollView(.horizontal) {
+                HStack(spacing: Spacing.sp2) {
+                    ForEach(LibraryFilter.allCases, id: \.self) { choice in
+                        Button { filter = choice } label: {
+                            Text(choice.title).rankFont(.small).padding(.horizontal, Spacing.sp3)
+                                .frame(minHeight: 44)
+                                .background(filter == choice ? Palette.surface2 : Palette.surface, in: Capsule())
+                                .overlay(Capsule().strokeBorder(filter == choice ? Palette.red : Palette.line))
+                        }.buttonStyle(.plain).accessibilityAddTraits(filter == choice ? .isSelected : [])
+                    }
+                }
+            }.scrollIndicators(.hidden)
+            HStack {
+                Menu {
+                    Button("All categories") { category = nil }
+                    ForEach(CategoryId.allCases, id: \.self) { value in
+                        Button { category = value } label: {
+                            if category == value { Label(value.title, systemImage: "checkmark") } else { Text(value.title) }
+                        }
+                    }
+                } label: {
+                    Label(category?.title ?? "All categories", systemImage: "line.3.horizontal.decrease.circle").rankFont(.small).frame(minHeight: 44)
+                }
+                Spacer()
+                Menu {
+                    ForEach(LibrarySort.allCases, id: \.self) { value in
+                        Button { sort = value } label: {
+                            if sort == value { Label(value.title, systemImage: "checkmark") } else { Text(value.title) }
+                        }
+                    }
+                } label: {
+                    Label(sort.title, systemImage: "arrow.up.arrow.down").rankFont(.small).frame(minHeight: 44)
+                }
+            }
+        }.foregroundStyle(Palette.ink)
     }
     private var empty:some View {
         VStack(spacing:Spacing.sp5) {
@@ -82,7 +137,11 @@ struct HomeView:View {
                     Text(verbatim:list.emoji.isEmpty ? list.category.emoji : list.emoji)
                         .font(.system(size:Spacing.sp6)).accessibilityHidden(true)
                     Spacer(minLength:0)
+                    if list.pinned { Image(systemName: "pin.fill").foregroundStyle(Palette.redText).accessibilityLabel("Pinned") }
                     Menu {
+                        Button(list.pinned ? "Unpin" : "Pin", systemImage: list.pinned ? "pin.slash" : "pin") {
+                            Task { _ = await store.togglePin(list.id) }
+                        }
                         Button("Delete",systemImage:"trash",role:.destructive) { deleteTarget=list;confirmDelete=true }
                     } label: {
                         Image(systemName:"ellipsis.circle").font(.system(size:24)).frame(width:44,height:44)
@@ -126,7 +185,28 @@ struct HomeView:View {
                     .rankFont(.small).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal:false,vertical:true)
             }
-        case .archived: EmptyView()
+        case .archived: Text("Archived").rankFont(.micro).foregroundStyle(Palette.ink2)
+        }
+    }
+}
+
+private extension LibraryFilter {
+    var title: LocalizedStringKey {
+        switch self {
+        case .all: "All"
+        case .progress: "In progress"
+        case .done: "Done"
+        case .drafts: "Drafts"
+        case .archived: "Archived"
+        }
+    }
+}
+private extension LibrarySort {
+    var title: LocalizedStringKey {
+        switch self {
+        case .recent: "Recent"
+        case .alphabetic: "A–Z"
+        case .itemCount: "Item count"
         }
     }
 }

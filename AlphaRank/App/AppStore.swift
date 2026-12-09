@@ -26,7 +26,16 @@ final class AppStore {
         #endif
         self.repository = DataRepository()
     }
+    @ObservationIgnored let feedback = Feedback()
     var photos: PhotoStore { repository.photos }
+    var sound: Bool {
+        get { data.settings.sound }
+        set { guard !mutationBusy else { return }; data.settings.sound = newValue; scheduleSave() }
+    }
+    var haptics: Bool {
+        get { data.settings.haptics }
+        set { guard !mutationBusy else { return }; data.settings.haptics = newValue; scheduleSave() }
+    }
     var theme: Theme {
         get { data.settings.theme }
         set { guard !mutationBusy else { return }; data.settings.theme = newValue; scheduleSave() }

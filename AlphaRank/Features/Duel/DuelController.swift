@@ -61,13 +61,14 @@ final class DuelController {
             selection=nil; ready=true; busy=false
             return
         }
+        store.feedback.choice(settings: store.data.settings, final: pair.ask.decidesAlpha)
         completedCount += 1
         if case .done = next { totalCount=completedCount }
         // Data is already durable. Keep the selected cards visible briefly.
         try? await Task.sleep(for:.milliseconds(reducedMotion ? 150 : 450))
         busy=false
         switch next {
-        case .ask: refresh()
+        case .ask: store.feedback.transition(settings: store.data.settings, reducedMotion: reducedMotion); refresh()
         case .done: selection=nil; finished=true
         }
     }
@@ -77,6 +78,6 @@ final class DuelController {
         ready=false
         let changed=await store.undo(id)
         busy=false
-        if changed { refresh() } else { ready=true }
+        if changed { store.feedback.undo(settings: store.data.settings); refresh() } else { ready=true }
     }
 }

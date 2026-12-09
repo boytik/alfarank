@@ -108,6 +108,13 @@ struct AlphaRankApp: App {
                                 ShareLink(item: url) { Label("Export data", systemImage: "square.and.arrow.up") }
                                     .buttonStyle(RankButtonStyle(kind: .secondary))
                             }
+                            Text("Feedback").rankFont(.h2)
+                            RankCard {
+                                VStack(spacing: Spacing.sp2) {
+                                    Toggle("Sound", isOn: $store.sound).frame(minHeight: 44)
+                                    Toggle("Haptics", isOn: $store.haptics).frame(minHeight: 44)
+                                }
+                            }
                             Button("Reset tips") { Task { _ = await store.resetTips() } }.buttonStyle(RankButtonStyle(kind: .secondary))
                             Button("Repeat onboarding") { Task { _ = await store.repeatOnboarding() } }.buttonStyle(RankButtonStyle(kind: .secondary))
                             Text("Language").rankFont(.h2)

@@ -155,3 +155,17 @@ extension AppStore {
         }
     }
 }
+
+extension AppStore {
+    /// UUIDs seed an unbiased-looking stable orientation for each pair.
+    /// It is reconstructed after undo/relaunch, never stored as a queue.
+    func displayedPair(_ id:ID, ask:Ask) -> (top:ID,bottom:ID) {
+        var hash:UInt32=2_166_136_261
+        let key=id+"|"+pairKey(ask.aId,ask.bId)
+        for byte in key.utf8 { hash=(hash ^ UInt32(byte)) &* 16_777_619 }
+        return hash & 0x8000_0000 == 0 ? (ask.aId,ask.bId) : (ask.bId,ask.aId)
+    }
+    func roundLabel(_ list:RankList, ask:Ask) -> RoundName {
+        roundName(n:list.activeItems.count,round:ask.round,goal:list.goal)
+    }
+}

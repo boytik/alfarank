@@ -91,3 +91,17 @@ extension RankCopy {
         return String(format:String(localized:"duel.estimatedMinutes",locale:locale),locale:locale,max(1,Int((Double(seconds)/60).rounded())))
     }
 }
+extension RankCopy {
+    static func round(_ name:RoundName,locale:Locale)->String {
+        switch name {
+        case .roundOf(let n): String(format:String(localized:"duel.roundOf",locale:locale),locale:locale,n)
+        case .quarterfinals: String(localized:"Quarterfinals",locale:locale)
+        case .semifinals: String(localized:"Semifinals",locale:locale)
+        case .final: String(localized:"Final",locale:locale)
+        case .numbered(let round,let total): String(format:String(localized:"duel.numberedRound",locale:locale),locale:locale,round,total)
+        }
+    }
+    static func pickHint(_ name:String,locale:Locale)->String {
+        String(format:String(localized:"duel.pickHint",locale:locale),locale:locale,name)
+    }
+}

@@ -23,6 +23,8 @@ struct AlphaRankApp: App {
                                 } else { page(route.title,routes:[]) }
                             case .start(let id):
                                 PreDuelView(store:store,id:id,onDuel:{ path.append(.duel(id)) })
+                            case .duel(let id):
+                                DuelView(store:store,id:id,onPause:{ path=[] },onFinished:{ path=[.ranking(id)] })
                             case .share: SharePreview()
                             default: page(route.title,routes:route.next)
                             }

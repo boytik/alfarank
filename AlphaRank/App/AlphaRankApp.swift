@@ -12,7 +12,14 @@ struct AlphaRankApp: App {
             @Bindable var store = store
             if store.loaded { TabView(selection: $selection) {
                 NavigationStack(path: $path) {
-                    page("My lists", routes: [.newList, .templates, .ranking("preview"), .champions, .onboarding, .challenge("preview"), .result("preview")])
+                    HomeView(store:store,onNew:{ path.append(.newList) },onOpen:{ list in
+                        switch list.status {
+                        case .draft: path.append(.edit(list.id))
+                        case .ranking: path.append(.start(list.id))
+                        case .done: path.append(.ranking(list.id))
+                        case .archived: break
+                        }
+                    })
                         .navigationDestination(for: Route.self) { route in
                             switch route {
                             case .newList:

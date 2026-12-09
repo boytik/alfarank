@@ -6,7 +6,7 @@ final class FoundationUITests: XCTestCase {
         app.launchEnvironment["ALPHARANK_TEST_STORE"] = UUID().uuidString
         app.launch()
         XCTAssertTrue(app.tabBars.buttons["My lists"].waitForExistence(timeout: 10))
-        app.buttons["New list"].firstMatch.tap()
+        app.buttons["newList"].tap()
         XCTAssertTrue(app.navigationBars["New list"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["startRanking"].isEnabled)
         app.buttons["Back"].firstMatch.tap()

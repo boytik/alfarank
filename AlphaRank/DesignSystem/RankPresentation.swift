@@ -105,3 +105,18 @@ extension RankCopy {
         String(format:String(localized:"duel.pickHint",locale:locale),locale:locale,name)
     }
 }
+extension RankCopy {
+    static func rankingSummary(items:Int,duels:Int,timeMs:Int,locale:Locale)->String {
+        let seconds=max(0,timeMs/1000)
+        let time=seconds>=60
+        ? String(format:String(localized:"duel.durationMinutes",locale:locale),locale:locale,max(1,seconds/60))
+        : String(format:String(localized:"duel.durationSeconds",locale:locale),locale:locale,seconds)
+        return String(format:String(localized:"ranking.summary",locale:locale),locale:locale,items,duels,time)
+    }
+    static func tierCount(_ tier:Tier,count:Int,locale:Locale)->String {
+        String(format:String(localized:"ranking.tierCount",locale:locale),locale:locale,tier.rawValue,count)
+    }
+    static func rankRow(_ position:Int,name:String,tier:Tier,locale:Locale)->String {
+        String(format:String(localized:"ranking.row",locale:locale),locale:locale,position,name,tier.rawValue)
+    }
+}

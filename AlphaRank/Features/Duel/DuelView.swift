@@ -87,9 +87,6 @@ struct DuelView: View {
             }
             Button("Keep dueling",role:.cancel) {}
         }
-        .alert("Unable to save data",isPresented:Binding(get:{store.mutationFailed},set:{if !$0 {store.clearMutationFailure()}})) {
-            Button("OK") { store.clearMutationFailure() }
-        } message: { Text("Your answer was not saved. Please try again.") }
         .task {
             controller.refresh()
         }

@@ -169,3 +169,27 @@ extension AppStore {
         roundName(n:list.activeItems.count,round:ask.round,goal:list.goal)
     }
 }
+
+extension AppStore {
+    func rankTier(_ list:RankList,position:Int)->Tier? {
+        tierOf(position:position,cuts:list.tierCuts ?? tierCounts(list.visibleOrder.count))
+    }
+    func rankTierCounts(_ list:RankList)->[Int] {
+        list.tierCuts ?? tierCounts(list.visibleOrder.count)
+    }
+    func areTied(_ list:RankList,_ a:ID,_ b:ID)->Bool {
+        guard let duel=list.duels.last(where:{ !$0.voided && pairKey($0.aId,$0.bId)==pairKey(a,b) }) else { return false }
+        return duel.winnerId == nil
+    }
+    func setManualOrder(_ id:ID,order:[ID]?) async -> Bool {
+        guard let index=data.lists.firstIndex(where:{$0.id==id && $0.status == .done}) else { return false }
+        let list=data.lists[index]
+        if let order {
+            guard order.count==list.order.count,Set(order)==Set(list.order) else { return false }
+        }
+        var candidate=data
+        candidate.lists[index].manualOrder = order == list.order ? nil : order
+        candidate.lists[index].updatedAt=timestamp()
+        return await commit(candidate)
+    }
+}

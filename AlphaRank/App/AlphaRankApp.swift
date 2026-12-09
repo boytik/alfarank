@@ -25,6 +25,8 @@ struct AlphaRankApp: App {
                                 PreDuelView(store:store,id:id,onDuel:{ path.append(.duel(id)) })
                             case .duel(let id):
                                 DuelView(store:store,id:id,onPause:{ path=[] },onFinished:{ if store.list(id)?.status == .done { path=[.ranking(id)] } })
+                            case .ranking(let id):
+                                RankingView(store:store,id:id)
                             case .share: SharePreview()
                             default: page(route.title,routes:route.next)
                             }
@@ -67,8 +69,11 @@ struct AlphaRankApp: App {
             .tint(Palette.redText)
             .preferredColorScheme(store.theme.colorScheme)
             .onChange(of: scenePhase) { _, phase in if phase != .active { Task { await store.flushSave() } } }
-            .alert("Unable to save data", isPresented: Binding(get: { store.saveFailed }, set: { _ in })) {
-                Button("Retry") { Task { await store.flushSave() } }
+            .alert("Unable to save data", isPresented: Binding(get: { store.saveFailed || store.mutationFailed }, set: { if !$0 { store.clearMutationFailure() } })) {
+                if store.mutationFailed { Button("OK") { store.clearMutationFailure() } }
+                else { Button("Retry") { Task { await store.flushSave() } } }
+            } message: {
+                if store.mutationFailed { Text("Your change was not saved. Please try again.") }
             }
             .onOpenURL { url in
                 if let route = Route(url: url) { selection = 0; path = [route] }

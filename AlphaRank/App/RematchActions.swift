@@ -36,7 +36,10 @@ extension AppStore {
             }
             candidate.lists[index] = list
             accrueDuel(&candidate.profile, at: Date(timeIntervalSince1970: Double(time) / 1000), decisionMs: decisionMs, tied: false)
-            return await commit(candidate) ? outcome : nil
+            let earned = unlockAchievements(&candidate, event: list.status == .done ? .rematchChanged : .duel, at: time)
+            guard await commit(candidate) else { return nil }
+            presentAchievements(earned)
+            return outcome
         } else {
             for index in list.duels.indices where pairKey(list.duels[index].aId, list.duels[index].bId) == pairKey(item, opponent) {
                 list.duels[index].voided = true
@@ -45,7 +48,10 @@ extension AppStore {
             list.updatedAt = time
             candidate.lists[index] = list
             accrueDuel(&candidate.profile, at: Date(timeIntervalSince1970: Double(time) / 1000), decisionMs: decisionMs, tied: true)
-            return await commit(candidate) ? .tied : nil
+            let earned = unlockAchievements(&candidate, event: .duel, at: time)
+            guard await commit(candidate) else { return nil }
+            presentAchievements(earned)
+            return .tied
         }
     }
     func applyInsertionResult(_ list: inout RankList, _ result: [ID]) {

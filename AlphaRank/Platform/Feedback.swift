@@ -45,6 +45,9 @@ import AVFoundation
     func transition(settings: Settings, reducedMotion: Bool) {
         if settings.sound && !reducedMotion { sounds.play(.tie) }
     }
+    func achievement(settings: Settings) {
+        if settings.haptics { haptics.play(.impact) }
+    }
     func undo(settings: Settings) {
         if settings.haptics { haptics.play(.selection) }
     }

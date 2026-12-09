@@ -13,6 +13,7 @@ final class AppStore {
     private(set) var recoveryFiles: [URL] = []
     private(set) var rawDataURL: URL?
     var pendingDeletion: RankList?
+    var achievementQueue: [AchievementID] = []
     @ObservationIgnored var deletionTask: Task<Void, Never>?
     @ObservationIgnored private let repository: DataRepository
     @ObservationIgnored private var pendingSave: Task<Void, Never>?
@@ -54,6 +55,7 @@ final class AppStore {
             data = try await repository.load()
             var upgraded = data
             backfillProfile(&upgraded)
+            _ = unlockAchievements(&upgraded)
             if upgraded != data { try await repository.save(upgraded); data = upgraded }
             // Existing libraries predate onboarding; do not interrupt their users.
             if !data.onboarding.done && !data.lists.isEmpty {

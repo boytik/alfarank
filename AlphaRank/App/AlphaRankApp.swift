@@ -128,6 +128,7 @@ struct AlphaRankApp: App {
                     }.background(ArenaBackground()).navigationTitle("Settings")
                 }.tabItem { Label("Settings", systemImage: "gearshape") }.tag(2)
             }
+            .overlay(alignment: .top) { AchievementNotification(store: store) }
             .sheet(item: $shareSelection) { selection in ShareRankingView(store: store, id: selection.id) }
             .environment(\.locale, Locale(identifier: store.language.rawValue))
             .tint(Palette.redText)

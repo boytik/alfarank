@@ -112,6 +112,8 @@ extension AppStore {
         list.updatedAt = time
         accrueDuel(&candidate.profile, at: Date(timeIntervalSince1970: Double(time) / 1000), decisionMs: value.decisionMs, tied: winner == nil)
         let next = plan(snapshot(list))
+        let wasRematch = list.phase == .insert && list.above != nil
+        var event = AchievementEvent.duel
         if case .done(let done) = next {
             let initial = list.phase == .rank
             if initial {
@@ -119,13 +121,18 @@ extension AppStore {
             } else {
                 applyInsertionResult(&list, done.order)
             }
+            if wasRematch { event = .rematchChanged }
             if initial {
+                event = .completed
                 list.completedAt = time
                 accrueCompletion(&candidate.profile, challenge: list.source == .challenge)
             }
         }
         candidate.lists[index] = list
-        return await commit(candidate) ? next : nil
+        let earned = unlockAchievements(&candidate, event: event, at: time)
+        guard await commit(candidate) else { return nil }
+        presentAchievements(earned)
+        return next
     }
     func undo(_ id: ID) async -> Bool {
         guard let index = data.lists.firstIndex(where: { $0.id == id && $0.status == .ranking }),

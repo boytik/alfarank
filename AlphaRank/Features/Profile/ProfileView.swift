@@ -45,6 +45,7 @@ struct ProfileView: View {
                 } else {
                     RankCard { Text("Finish your first ranking to see stats").rankFont(.body).foregroundStyle(Palette.ink2) }
                 }
+                AchievementsView(profile: profile)
             }.padding(Spacing.sp4).frame(maxWidth: 520).frame(maxWidth: .infinity)
         }.background(ArenaBackground()).navigationTitle("Profile")
     }

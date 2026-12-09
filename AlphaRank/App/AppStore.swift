@@ -14,6 +14,10 @@ final class AppStore {
         get { data.settings.theme }
         set { data.settings.theme = newValue; scheduleSave() }
     }
+    var language: Language {
+        get { data.settings.language }
+        set { data.settings.language = newValue; scheduleSave() }
+    }
     var name: String {
         get { data.profile.name ?? "" }
         set { data.profile.name = newValue.isEmpty ? nil : newValue; scheduleSave() }

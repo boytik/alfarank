@@ -34,10 +34,15 @@ struct AlphaRankApp: App {
                             Picker("Theme", selection: $store.theme) {
                                 ForEach(Theme.allCases, id: \.self) { Text($0.title).tag($0) }
                             }.pickerStyle(.inline)
+                            Picker("Language", selection: $store.language) {
+                                Text("English").tag(Language.en)
+                                Text("Russian").tag(Language.ru)
+                            }.pickerStyle(.inline)
                         }.padding(Spacing.sp4).frame(maxWidth: 520)
                     }.background(ArenaBackground()).navigationTitle("Settings")
                 }.tabItem { Label("Settings", systemImage: "gearshape") }.tag(2)
             }
+            .environment(\.locale, Locale(identifier: store.language.rawValue))
             .tint(Palette.redText)
             .preferredColorScheme(store.theme.colorScheme)
             .onChange(of: scenePhase) { _, phase in if phase != .active { Task { await store.flushSave() } } }

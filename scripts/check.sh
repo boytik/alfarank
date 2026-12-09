@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+swift scripts/check-localizations.swift
 if [[ -z "${DESTINATION:-}" ]]; then
   id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next((x["udid"] for k in sorted(d,reverse=True) for x in d[k] if x["name"].startswith("iPhone") and x.get("isAvailable")), ""))')
   [[ -n "$id" ]] || { echo "No available iPhone simulator. Install an iOS runtime or set DESTINATION."; exit 1; }

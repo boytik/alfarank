@@ -113,7 +113,7 @@ struct DuelView: View {
         let rejected=controller.selection != nil && !chosen && controller.selection != .tie
         return Button { choose(item.id) } label: {
             VStack(spacing:Spacing.sp3) {
-                ItemGlyph(item:item,size:dynamicType.isAccessibilitySize ? 64 : 96)
+                ItemGlyph(item:item,size:dynamicType.isAccessibilitySize ? 64 : 96,photos:store.photos)
                 Text(verbatim:item.name).rankFont(.h2).multilineTextAlignment(.center)
                     .fixedSize(horizontal:false,vertical:true)
                     .foregroundStyle(Palette.ink)

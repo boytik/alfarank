@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 extension CategoryId {
     var title: LocalizedStringKey {
@@ -83,11 +84,26 @@ enum RankCopy {
 struct ItemGlyph: View {
     let item: Item
     let size: CGFloat
+    var photos: PhotoStore? = nil
+    @State private var image: UIImage?
     var body: some View {
-        Text(verbatim:item.emoji.flatMap { $0.isEmpty ? nil : $0 } ?? String(item.name.prefix(1)).uppercased())
-            .font(.system(size:size,weight:.heavy).width(.condensed))
-            .foregroundStyle(Palette.ink2)
-            .accessibilityHidden(true)
+        Group {
+            if let image {
+                Image(uiImage: image).resizable().scaledToFill()
+                    .frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: Radius.sm))
+            } else {
+                Text(verbatim:item.emoji.flatMap { $0.isEmpty ? nil : $0 } ?? String(item.name.prefix(1)).uppercased())
+                    .font(.system(size:size,weight:.heavy).width(.condensed))
+                    .foregroundStyle(Palette.ink2)
+            }
+        }
+        .accessibilityHidden(true)
+        .task(id: item.photo) {
+            image = nil
+            if let key = item.photo, let photos, let data = try? await photos.get(key), !Task.isCancelled {
+                image = UIImage(data: data)
+            }
+        }
     }
 }
 extension RankCopy {

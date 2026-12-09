@@ -59,7 +59,7 @@ actor PhotoStore {
         guard let image = context.makeImage(),
               let destination = CGImageDestinationCreateWithData(output, UTType.jpeg.identifier as CFString, 1, nil)
         else { throw PhotoStoreError.invalidImage }
-        CGImageDestinationAddImage(destination, image, [kCGImageDestinationLossyCompressionQuality: 0.85] as CFDictionary)
+        CGImageDestinationAddImage(destination, image, [kCGImageDestinationLossyCompressionQuality: 0.8] as CFDictionary)
         guard CGImageDestinationFinalize(destination) else { throw PhotoStoreError.invalidImage }
         return output as Data
     }

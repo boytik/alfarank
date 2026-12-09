@@ -38,7 +38,7 @@ struct PreDuelView: View {
                                         Text(verbatim:item.seed.formatted(.number.locale(locale))).rankFont(.h3).monospacedDigit()
                                             .foregroundStyle(Palette.ink3)
                                             .frame(minWidth:Spacing.sp5)
-                                        ItemGlyph(item:item,size:28)
+                                        ItemGlyph(item:item,size:28,photos:store.photos)
                                         Text(verbatim:item.name).rankFont(.body).frame(maxWidth:.infinity,alignment:.leading)
                                     }
                                     if item.id != list.activeItems.last?.id { Divider().overlay(Palette.line) }

@@ -2,9 +2,11 @@ import Foundation
 
 actor DataRepository {
     private let root: URL
+    nonisolated let photos: PhotoStore
     private var file: URL { root.appendingPathComponent("app-data.json") }
     init(root: URL = URL.applicationSupportDirectory.appendingPathComponent("AlphaRank", isDirectory: true)) {
         self.root = root
+        photos = PhotoStore(root: root)
     }
     private func prepare() throws {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

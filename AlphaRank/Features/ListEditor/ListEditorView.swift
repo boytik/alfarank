@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotosUI
 
 struct NewListEntryView: View {
     let store: AppStore
@@ -37,6 +38,10 @@ struct ListEditorView: View {
     @State private var moving = false
     @State private var busy = false
     @State private var pasteSheet = false
+    @State private var photoTarget: ID?
+    @State private var photoPicker = false
+    @State private var selectedPhoto: PhotosPickerItem?
+    @State private var photoError = false
     init(store: AppStore, list: RankList, isNew: Bool = false, onStart: @escaping (ID) -> Void, onBack: @escaping () -> Void) {
         self.store=store; self.id=list.id; self.isNew=isNew; self.onStart=onStart; self.onBack=onBack
         _form = State(initialValue:DraftEdit(title:isNew ? "" : list.title,emoji:list.emoji,category:list.category,accent:list.accent,items:list.items))
@@ -164,6 +169,11 @@ struct ListEditorView: View {
             }
             .padding(Spacing.sp4).background(Palette.bg)
         }
+        .photosPicker(isPresented: $photoPicker, selection: $selectedPhoto, matching: .images)
+        .onChange(of: selectedPhoto) { _, value in
+            if let value, let photoTarget { Task { await loadPhoto(value, target: photoTarget) } }
+        }
+        .alert("Unable to load photo", isPresented: $photoError) { Button("OK", role: .cancel) {} }
         .sheet(isPresented: $pasteSheet) {
             PasteListView(existing: normalized.edit.items) { items in
                 form.items = normalized.edit.items
@@ -176,7 +186,11 @@ struct ListEditorView: View {
         .onDisappear { Task { await store.flushSave() } }
         .confirmationDialog("Delete item?",isPresented:$showDelete,titleVisibility:.visible) {
             Button("Delete",role:.destructive) {
-                if let deleteID { form.items.removeAll { $0.id == deleteID } }
+                if let deleteID {
+                    let old = form.items.first { $0.id == deleteID }?.photo
+                    form.items.removeAll { $0.id == deleteID }
+                    persistPhotoChange(old)
+                }
                 deleteID=nil
             }
             Button("Cancel",role:.cancel) { deleteID=nil }
@@ -186,11 +200,15 @@ struct ListEditorView: View {
         let id=item.wrappedValue.id
         let index=form.items.firstIndex { $0.id == id } ?? 0
         return HStack(spacing:Spacing.sp2) {
+            if item.wrappedValue.photo != nil {
+                ItemGlyph(item: item.wrappedValue, size: 44, photos: store.photos)
+            } else {
             TextField("Item emoji",text:Binding(get:{item.wrappedValue.emoji ?? ""},set:{item.wrappedValue.emoji=$0.isEmpty ? nil : String($0.suffix(1))}),prompt:Text(Image(systemName:"face.smiling")).foregroundStyle(Palette.ink3))
                 .rankFont(.h2)
                 .multilineTextAlignment(.center)
                 .frame(width:44).frame(minHeight:44)
                 .focused($focus,equals:"emoji-"+id)
+            }
             TextField("Item name",text:item.name)
                 .rankFont(.body)
                 .frame(minHeight:44)
@@ -200,6 +218,15 @@ struct ListEditorView: View {
                 .onChange(of:item.wrappedValue.name) { _,value in if value.count > 40 { item.wrappedValue.name=String(value.prefix(40)) } }
                 .accessibilityIdentifier("itemName-\(index)")
             Menu {
+                Button("Choose photo", systemImage: "photo") {
+                    focus = nil; photoTarget = id; selectedPhoto = nil; photoPicker = true
+                }
+                if let old = item.wrappedValue.photo {
+                    Button("Remove photo", systemImage: "photo.badge.minus") {
+                        item.wrappedValue.photo = nil
+                        persistPhotoChange(old)
+                    }
+                }
                 Button("Move up",systemImage:"arrow.up") { if index > 0 { form.items.swapAt(index,index-1) } }.disabled(index == 0)
                 Button("Move down",systemImage:"arrow.down") { if index+1 < form.items.count { form.items.swapAt(index,index+1) } }.disabled(index+1 >= form.items.count)
                 Button("Delete item",systemImage:"trash",role:.destructive) { deleteID=id; showDelete=true }
@@ -208,6 +235,25 @@ struct ListEditorView: View {
             }
             .accessibilityLabel("Item actions")
         }.foregroundStyle(Palette.ink)
+    }
+    private func persistPhotoChange(_ old: String?) {
+        guard let old else { return }
+        _ = store.updateDraft(id, edit: form, untitled: RankCopy.localized("Untitled list", locale: locale))
+        Task { if await store.flushSave() { await store.discardPhotoIfUnreferenced(old) } }
+    }
+    private func loadPhoto(_ selection: PhotosPickerItem, target: ID) async {
+        do {
+            guard let bytes = try await selection.loadTransferable(type: Data.self) else { throw PhotoStoreError.invalidImage }
+            let key = try await store.photos.put(bytes)
+            guard let index = form.items.firstIndex(where: { $0.id == target }) else {
+                await store.discardPhotoIfUnreferenced(key); return
+            }
+            let old = form.items[index].photo
+            form.items[index].photo = key
+            _ = store.updateDraft(id, edit: form, untitled: RankCopy.localized("Untitled list", locale: locale))
+            if await store.flushSave(), let old { await store.discardPhotoIfUnreferenced(old) }
+        } catch { photoError = true }
+        selectedPhoto = nil
     }
     private func finish(start: Bool) {
         guard !busy else { return }

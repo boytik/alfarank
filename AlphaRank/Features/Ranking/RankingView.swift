@@ -126,7 +126,7 @@ struct RankingView:View {
                 HStack(spacing:Spacing.sp2) {
                     Text(verbatim:(position+1).formatted(.number.locale(locale))).rankFont(.h3).monospacedDigit()
                         .foregroundStyle(Palette.ink2).frame(minWidth:Spacing.sp6)
-                    ItemGlyph(item:item,size:28).frame(minWidth:Spacing.sp6)
+                    ItemGlyph(item:item,size:28,photos:store.photos).frame(minWidth:Spacing.sp6)
                     Text(verbatim:item.name).rankFont(.body)
                         .frame(maxWidth:.infinity,alignment:.leading)
                     if position==0 {

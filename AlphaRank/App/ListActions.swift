@@ -59,10 +59,12 @@ extension AppStore {
         return normalized
     }
     func deleteList(_ id: ID) async -> Bool {
-        guard list(id) != nil else { return false }
+        guard let removed = list(id) else { return false }
         var candidate = data
         candidate.lists.removeAll { $0.id == id }
-        return await commit(candidate)
+        guard await commit(candidate) else { return false }
+        for item in removed.items { if let key = item.photo { await discardPhotoIfUnreferenced(key) } }
+        return true
     }
     func startRanking(_ id: ID, restart: Bool = false) async -> Bool {
         guard let index = data.lists.firstIndex(where: { $0.id == id }),
@@ -191,5 +193,12 @@ extension AppStore {
         candidate.lists[index].manualOrder = order == list.order ? nil : order
         candidate.lists[index].updatedAt=timestamp()
         return await commit(candidate)
+    }
+}
+
+extension AppStore {
+    func discardPhotoIfUnreferenced(_ key: String) async {
+        guard !data.lists.contains(where: { $0.items.contains { $0.photo == key } }) else { return }
+        try? await photos.remove(key)
     }
 }

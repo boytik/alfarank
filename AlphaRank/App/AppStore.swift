@@ -21,6 +21,7 @@ final class AppStore {
         #endif
         self.repository = DataRepository()
     }
+    var photos: PhotoStore { repository.photos }
     var theme: Theme {
         get { data.settings.theme }
         set { guard !mutationBusy else { return }; data.settings.theme = newValue; scheduleSave() }
@@ -43,6 +44,10 @@ final class AppStore {
                 try await repository.save(data)
             }
             loaded = true; loadFailed = false
+            let referenced = Set(data.lists.flatMap { $0.items.compactMap(\.photo) })
+            if let keys = try? await photos.list() {
+                for key in keys where !referenced.contains(key) { try? await photos.remove(key) }
+            }
         }
         catch { loadFailed = true }
     }

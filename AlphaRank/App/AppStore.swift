@@ -7,20 +7,22 @@ final class AppStore {
     private(set) var loaded = false
     private(set) var loadFailed = false
     private(set) var saveFailed = false
+    private(set) var mutationFailed = false
+    private(set) var mutationBusy = false
     @ObservationIgnored private let repository: DataRepository
     @ObservationIgnored private var pendingSave: Task<Void, Never>?
     init(repository: DataRepository = DataRepository()) { self.repository = repository }
     var theme: Theme {
         get { data.settings.theme }
-        set { data.settings.theme = newValue; scheduleSave() }
+        set { guard !mutationBusy else { return }; data.settings.theme = newValue; scheduleSave() }
     }
     var language: Language {
         get { data.settings.language }
-        set { data.settings.language = newValue; scheduleSave() }
+        set { guard !mutationBusy else { return }; data.settings.language = newValue; scheduleSave() }
     }
     var name: String {
         get { data.profile.name ?? "" }
-        set { data.profile.name = newValue.isEmpty ? nil : newValue; scheduleSave() }
+        set { guard !mutationBusy else { return }; data.profile.name = newValue.isEmpty ? nil : newValue; scheduleSave() }
     }
     func load() async {
         guard !loaded else { return }
@@ -34,11 +36,37 @@ final class AppStore {
             await self?.flushSave()
         }
     }
-    func flushSave() async {
-        guard loaded else { return }
+    func stage(_ candidate: AppData) {
+        guard !mutationBusy else { return }
+        data = candidate
+        scheduleSave()
+    }
+    func clearMutationFailure() { mutationFailed = false }
+    /// Candidate transactions cannot race with other candidate transactions.
+    /// While suspended, flushSave and ordinary setters do not overwrite it.
+    func commit(_ candidate: AppData) async -> Bool {
+        guard loaded, !mutationBusy else { return false }
+        mutationBusy = true
         pendingSave?.cancel()
         pendingSave = nil
-        do { try await repository.save(data); saveFailed = false }
-        catch { saveFailed = true }
+        defer { mutationBusy = false }
+        do {
+            try await repository.save(candidate)
+            data = candidate
+            saveFailed = false
+            mutationFailed = false
+            return true
+        } catch {
+            mutationFailed = true
+            return false
+        }
+    }
+    @discardableResult
+    func flushSave() async -> Bool {
+        guard loaded, !mutationBusy else { return false }
+        pendingSave?.cancel()
+        pendingSave = nil
+        do { try await repository.save(data); saveFailed = false; return true }
+        catch { saveFailed = true; return false }
     }
 }

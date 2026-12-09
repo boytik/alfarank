@@ -1,0 +1,141 @@
+import Foundation
+
+struct DraftEdit: Equatable, Sendable {
+    var title: String
+    var emoji: String
+    var category: CategoryId
+    var accent: AccentId
+    var items: [Item]
+}
+struct DraftNormalization: Equatable, Sendable {
+    var edit: DraftEdit
+    var duplicatesSkipped: Int
+}
+func normalizeDraft(_ input: DraftEdit, untitled: String = "Untitled list") -> DraftNormalization {
+    var edit = input
+    let title = String(edit.title.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
+    edit.title = title.isEmpty ? untitled : title
+    var used = Set<String>()
+    var duplicates = 0
+    edit.items = edit.items.compactMap { item in
+        var normalized = item
+        normalized.name = normalizedItemName(item.name)
+        guard !normalized.name.isEmpty else { return nil }
+        guard used.insert(normalized.name.lowercased()).inserted else { duplicates += 1; return nil }
+        return normalized
+    }
+    edit.items = Array(edit.items.prefix(64))
+    for index in edit.items.indices { edit.items[index].seed = index + 1 }
+    return DraftNormalization(edit: edit, duplicatesSkipped: duplicates)
+}
+
+extension AppStore {
+    func list(_ id: ID) -> RankList? { data.lists.first { $0.id == id } }
+    func currentPlan(_ id: ID) -> Plan? {
+        guard let list = list(id), list.status == .ranking else { return nil }
+        return plan(snapshot(list))
+    }
+    func createDraft(untitled: String = "Untitled list") async -> ID? {
+        var candidate = data
+        let list = RankList(title: untitled, emoji: "✨", category: .other, source: .blank)
+        candidate.lists.append(list)
+        return await commit(candidate) ? list.id : nil
+    }
+    /// Synchronize editor text to the in-memory draft with ordinary debounce.
+    /// Blank rows stay in the editor, not the persisted list.
+    @discardableResult
+    func updateDraft(_ id: ID, edit: DraftEdit, untitled: String = "Untitled list") -> DraftNormalization? {
+        guard !mutationBusy, let index = data.lists.firstIndex(where: { $0.id == id && $0.status == .draft }) else { return nil }
+        let normalized = normalizeDraft(edit, untitled: untitled)
+        let value = normalized.edit
+        var candidate = data
+        candidate.lists[index].title = value.title
+        candidate.lists[index].emoji = value.emoji
+        candidate.lists[index].category = value.category
+        candidate.lists[index].accent = value.accent
+        candidate.lists[index].items = value.items
+        candidate.lists[index].updatedAt = timestamp()
+        stage(candidate)
+        return normalized
+    }
+    func deleteList(_ id: ID) async -> Bool {
+        guard list(id) != nil else { return false }
+        var candidate = data
+        candidate.lists.removeAll { $0.id == id }
+        return await commit(candidate)
+    }
+    func startRanking(_ id: ID, restart: Bool = false) async -> Bool {
+        guard let index = data.lists.firstIndex(where: { $0.id == id }),
+              data.lists[index].activeItems.count >= 2 else { return false }
+        let current = data.lists[index]
+        guard current.status == .draft || (restart && current.status == .ranking) else { return false }
+        var candidate = data
+        var list = current
+        if restart && list.phase == .insert {
+            // Restart the current insertion without disturbing the previous ranking.
+            let ids = Set(list.currentPhaseDuels.map(\.id))
+            list.duels.removeAll { ids.contains($0.id) }
+        } else {
+            list.goal = .full
+            list.mode = .classic
+            list.phase = .rank
+            list.status = .ranking
+            list.duels = []
+            list.order = []
+            list.pending = []
+            list.above = nil
+            list.manualOrder = nil
+            list.tierCuts = nil
+            list.completedAt = nil
+            list.undos = 0
+            list.revealSeen = false
+            for index in list.items.indices { list.items[index].seed = index + 1 }
+        }
+        list.updatedAt = timestamp()
+        candidate.lists[index] = list
+        return await commit(candidate)
+    }
+    @discardableResult
+    func answer(_ id: ID, top: ID, bottom: ID, winner: ID?, decisionMs: Int) async -> Plan? {
+        guard !mutationBusy, let index = data.lists.firstIndex(where: { $0.id == id && $0.status == .ranking }),
+              case let .ask(ask) = plan(snapshot(data.lists[index])),
+              Set([top,bottom]) == Set([ask.aId,ask.bId]),
+              winner.map({ $0 == top || $0 == bottom }) ?? ask.allowTie else { return nil }
+        var candidate = data
+        var list = candidate.lists[index]
+        let time = timestamp()
+        let value = Duel(aId: top, bId: bottom, winnerId: winner, decisionMs: max(0, decisionMs),
+                         mode: .classic, kind: ask.kind, round: ask.round, createdAt: time)
+        list.duels.append(value)
+        list.updatedAt = time
+        candidate.profile.totals.duels += 1
+        candidate.profile.totals.timeMs += value.decisionMs
+        if winner == nil { candidate.profile.totals.ties += 1 }
+        let next = plan(snapshot(list))
+        if case .done(let done) = next {
+            let initial = list.phase == .rank
+            list.order = done.order
+            list.phase = nil
+            list.pending = []
+            list.above = nil
+            list.status = .done
+            if initial {
+                list.completedAt = time
+                candidate.profile.totals.listsDone += 1
+            }
+        }
+        candidate.lists[index] = list
+        return await commit(candidate) ? next : nil
+    }
+    func undo(_ id: ID) async -> Bool {
+        guard let index = data.lists.firstIndex(where: { $0.id == id && $0.status == .ranking }),
+              let last = data.lists[index].currentPhaseDuels.last else { return false }
+        var candidate = data
+        candidate.lists[index].duels.removeAll { $0.id == last.id }
+        candidate.lists[index].undos += 1
+        candidate.lists[index].updatedAt = timestamp()
+        candidate.profile.totals.undos += 1
+        return await commit(candidate)
+    }
+    func timestamp() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
+}

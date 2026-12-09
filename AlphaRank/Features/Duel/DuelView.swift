@@ -11,6 +11,7 @@ struct DuelView: View {
     @State private var controller:DuelController
     @State private var confirmPause=false
     @State private var leaving=false
+    @State private var showContenders = false
     init(store:AppStore,id:ID,onPause:@escaping()->Void,onFinished:@escaping([ID], Int?)->Void) {
         self.store=store; self.id=id; self.onPause=onPause; self.onFinished=onFinished
         _controller=State(initialValue:DuelController(store:store,id:id))
@@ -94,6 +95,12 @@ struct DuelView: View {
             }
             Button("Keep dueling",role:.cancel) {}
         }
+        .sheet(isPresented: $showContenders) {
+            if let list = store.list(id) {
+                ContendersView(list: list, photos: store.photos, completed: controller.completedCount,
+                               total: controller.totalCount, onClose: { showContenders = false })
+            }
+        }
         .task {
             controller.refresh()
         }
@@ -127,7 +134,14 @@ struct DuelView: View {
                 Spacer()
                 Text(verbatim:list.title).rankFont(.micro).foregroundStyle(Palette.ink2)
             }
-            RankProgress(completed:controller.completedCount,total:controller.totalCount)
+            Button { showContenders = true } label: {
+                RankProgress(completed:controller.completedCount,total:controller.totalCount)
+                    .frame(minHeight: 44).contentShape(Rectangle())
+            }.buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Progress")
+                .accessibilityValue(Text(controller.totalCount > 0 ? min(1, Double(controller.completedCount) / Double(controller.totalCount)) : 0, format: .percent))
+                .accessibilityHint("Contenders so far")
                 .accessibilityIdentifier("duelProgress")
         }.foregroundStyle(Palette.ink)
     }

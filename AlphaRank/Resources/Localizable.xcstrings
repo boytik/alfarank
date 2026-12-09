@@ -5024,6 +5024,54 @@
           }
         }
       }
+    },
+    "Contenders so far": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contenders so far"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текущие претенденты"
+          }
+        }
+      }
+    },
+    "The bracket is still forming": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bracket is still forming"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рейтинг ещё формируется"
+          }
+        }
+      }
+    },
+    "contenders.remaining": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld duels to go"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осталось дуэлей: %lld"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

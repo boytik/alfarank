@@ -9,8 +9,11 @@ enum ShareFormat: String, CaseIterable, Identifiable, Sendable {
     }
     var height: CGFloat { switch self { case .story: 640; case .post: 450; case .square: 360 } }
     var rows: Int { switch self { case .story: 7; case .post: 4; case .square: 3 } }
-    var rowHeight: CGFloat { switch self { case .story: 40; case .post: 32; case .square: 28 } }
-    var podiumHeight: CGFloat { switch self { case .story: 100; case .post: 73; case .square: 44 } }
+    var rowHeight: CGFloat { switch self { case .story: 36; case .post: 30; case .square: 25 } }
+    var barHeight: CGFloat { switch self { case .story: 72; case .post: 52; case .square: 32 } }
+    var podiumHeight: CGFloat { switch self { case .story: 164; case .post: 132; case .square: 102 } }
+    var glyphSize: CGFloat { switch self { case .story: 44; case .post: 34; case .square: 24 } }
+    var headerHeight: CGFloat { self == .story ? 52 : 42 }
 }
 
 @MainActor enum ShareRenderer {
@@ -55,33 +58,37 @@ private struct ShareCard: View {
             HStack(spacing: Spacing.sp2) {
                 Text(verbatim: list.emoji.isEmpty ? list.category.emoji : list.emoji).rankFont(.h1)
                 Text(verbatim: list.title).rankFont(format == .story ? .h1 : .h2)
-                    .lineLimit(2).truncationMode(.tail)
+                    .lineLimit(2).minimumScaleFactor(0.75).truncationMode(.tail)
                 Spacer(minLength: 0)
-            }
+            }.frame(height: format.headerHeight)
             HStack(alignment: .bottom, spacing: Spacing.sp2) {
                 ForEach([1,0,2].filter { ranked.indices.contains($0) }, id: \.self) { index in
                     podium(ranked[index], index: index)
                 }
-            }
+            }.frame(height: format.podiumHeight, alignment: .bottom)
+            VStack(spacing: Spacing.sp1) {
             ForEach(Array(ranked.dropFirst(3).prefix(format.rows).enumerated()), id: \.element.id) { offset, item in
                 HStack(spacing: Spacing.sp2) {
                     Rectangle().fill((tierOf(position: offset+4, cuts: cuts) ?? .c).color).frame(width: Spacing.sp1)
                     Text(verbatim: "\(offset+4).").rankFont(.small).monospacedDigit().frame(width: 24)
-                    glyph(item, size: format == .story ? 28 : 22)
+                    glyph(item, size: format == .story ? 26 : 20)
                     Text(verbatim: item.name).rankFont(.small).lineLimit(1).truncationMode(.tail)
                     Spacer(minLength: 0)
                 }.frame(height: format.rowHeight)
                     .background(Palette.surface.opacity(0.6), in: RoundedRectangle(cornerRadius: Radius.sm))
             }
+            }
             if ranked.count > format.rows + 3 {
-                Text(verbatim: String(format: RankCopy.localized("share.more", locale: locale), locale: locale, ranked.count - format.rows - 3)).rankFont(.small)
-                    .foregroundStyle(Palette.ink2)
+                Text(verbatim: String(format: RankCopy.localized("share.more", locale: locale), locale: locale, ranked.count - format.rows - 3)).rankFont(.micro)
+                    .foregroundStyle(Palette.ink2).frame(height: 16)
             }
             Spacer(minLength: 0)
-            Text(verbatim: String(format: RankCopy.localized("share.duels", locale: locale), locale: locale, list.duels.filter { !$0.voided }.count))
-                .rankFont(.small)
-            Text("Alpha Rank").rankFont(.h3).foregroundStyle(Palette.gold)
-        }.padding(Spacing.sp4)
+            VStack(spacing: Spacing.sp1) {
+                Text(verbatim: String(format: RankCopy.localized("share.duels", locale: locale), locale: locale, list.duels.filter { !$0.voided }.count))
+                    .rankFont(.micro)
+                Text("Alpha Rank").rankFont(.h3).foregroundStyle(Palette.gold)
+            }.frame(height: 40)
+        }.padding(Spacing.sp3)
             .foregroundStyle(Palette.ink)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {
@@ -100,11 +107,12 @@ private struct ShareCard: View {
     }
     private func podium(_ item: Item, index: Int) -> some View {
         VStack(spacing: Spacing.sp1) {
-            if index == 0 { Image(systemName: "crown.fill").foregroundStyle(Palette.gold) }
-            glyph(item, size: format == .square ? 36 : 48)
-            Text(verbatim: item.name).rankFont(.small).lineLimit(1).truncationMode(.tail)
+            if index == 0 { Image(systemName: "crown.fill").font(.system(size: 14)).foregroundStyle(Palette.gold) }
+            glyph(item, size: format.glyphSize)
+            Text(verbatim: item.name).rankFont(.micro).lineLimit(1).minimumScaleFactor(0.75).truncationMode(.tail)
             Text(verbatim: "\(index+1)").rankFont(.h3).foregroundStyle(index == 0 ? Palette.onGold : Palette.onAccent)
-                .frame(maxWidth: .infinity, minHeight: format.podiumHeight * [1, 0.76, 0.61][index])
+                .frame(maxWidth: .infinity)
+                .frame(height: format.barHeight * [1, 0.76, 0.61][index])
                 .background([Palette.gold, Palette.blue, Palette.red][index], in: RoundedRectangle(cornerRadius: Radius.sm))
         }.frame(maxWidth: .infinity)
     }

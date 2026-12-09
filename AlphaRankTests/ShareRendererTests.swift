@@ -10,6 +10,12 @@ import XCTest
             let result = await ShareRenderer.render(list:list,format:format,photos:photos,locale:Locale(identifier:"en"))
             let image = try XCTUnwrap(result?.cgImage)
             XCTAssertEqual(image.width,1080); XCTAssertEqual(image.height,height)
+            if let result {
+                let attachment = XCTAttachment(image: result)
+                attachment.name = "Share card " + format.rawValue
+                attachment.lifetime = .keepAlways
+                add(attachment)
+            }
         }
         let text = ShareRenderer.text(list:list,locale:Locale(identifier:"en"))
         XCTAssertTrue(text.contains("👑 1. Favorite item 1"))

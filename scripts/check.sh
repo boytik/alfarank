@@ -39,4 +39,20 @@ fi
 echo "Checking AlphaRank ($mode): $DESTINATION ($workers test worker(s))"
 xcodebuild "${common[@]}" build-for-testing
 rm -rf "$result"
-xcodebuild "${common[@]}" "${parallel[@]}" ${test_selection[@]+"${test_selection[@]}"} -resultBundlePath "$result" test-without-building
+if [[ "$mode" == full ]] && (( workers > 1 )); then
+  # Apple's document picker can become disabled on cloned simulators.
+  # Run that one real Files round-trip on the base simulator, then parallelize
+  # every remaining test. Merge both bundles so nothing disappears from QA.
+  file_picker_test="AlphaRankUITests/ResultsUITests/testBackupExportDeleteAndImport"
+  files_result="DerivedData/AlphaRank-files.xcresult"
+  parallel_result="DerivedData/AlphaRank-parallel.xcresult"
+  rm -rf "$files_result" "$parallel_result"
+  xcodebuild "${common[@]}" -parallel-testing-enabled NO -only-testing:"$file_picker_test" \
+    -resultBundlePath "$files_result" test-without-building
+  xcodebuild "${common[@]}" "${parallel[@]}" -skip-testing:"$file_picker_test" \
+    -resultBundlePath "$parallel_result" test-without-building
+  xcrun xcresulttool merge --output-path "$result" "$files_result" "$parallel_result"
+else
+  xcodebuild "${common[@]}" "${parallel[@]}" ${test_selection[@]+"${test_selection[@]}"} \
+    -resultBundlePath "$result" test-without-building
+fi

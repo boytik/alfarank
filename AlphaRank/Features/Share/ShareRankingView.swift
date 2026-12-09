@@ -5,6 +5,7 @@ struct ShareRankingView: View {
     let store: AppStore
     let id: ID
     @Environment(\.locale) private var locale
+    @Environment(\.dismiss) private var dismiss
     @State private var format = ShareFormat.story
     @State private var rendered: UIImage?
     @State private var status: LocalizedStringKey?
@@ -20,7 +21,7 @@ struct ShareRankingView: View {
                     if let rendered {
                         Image(uiImage: rendered).resizable().scaledToFit().frame(maxHeight: 320)
                             .clipShape(RoundedRectangle(cornerRadius: Radius.md))
-                            .accessibilityLabel("Ranking preview")
+                            .accessibilityLabel("Ranking preview").accessibilityIdentifier("sharePreview")
                         ShareLink(item: Image(uiImage: rendered), preview: SharePreview("Alpha Rank", image: Image(uiImage: rendered))) {
                             Label("Share", systemImage: "square.and.arrow.up")
                         }.buttonStyle(RankButtonStyle())
@@ -37,7 +38,8 @@ struct ShareRankingView: View {
                     Button("Copy text") {
                         UIPasteboard.general.string = ShareRenderer.text(list: list, locale: locale)
                         status = "Text copied"
-                    }.buttonStyle(RankButtonStyle(kind: .secondary))
+                    }.buttonStyle(RankButtonStyle(kind: .secondary)).accessibilityIdentifier("copyShareText")
+                    Button("Done") { dismiss() }.buttonStyle(RankButtonStyle(kind: .ghost)).accessibilityIdentifier("closeShare")
                     if let status { Text(status).rankFont(.small).foregroundStyle(Palette.ink2) }
                 }.task(id: format) {
                     rendered = nil

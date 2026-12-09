@@ -57,17 +57,26 @@ extension AccentId {
     }
 }
 enum RankCopy {
+    /// The system language can differ from the explicit in-app locale.
+    /// Resolve through that localization's bundle before applying format rules.
+    static func localized(_ key:String,locale:Locale)->String {
+        let language=locale.language.languageCode?.identifier == "ru" ? "ru" : "en"
+        if let path=Bundle.main.path(forResource:language,ofType:"lproj"),let bundle=Bundle(path:path) {
+            return bundle.localizedString(forKey:key,value:nil,table:nil)
+        }
+        return Bundle.main.localizedString(forKey:key,value:nil,table:nil)
+    }
     static func itemCount(_ count: Int, locale: Locale) -> String {
-        String(format: String(localized: "items.count", locale: locale), locale: locale, count)
+        String(format: localized("items.count",locale:locale), locale: locale, count)
     }
     static func editorCount(_ count: Int, locale: Locale) -> String {
-        String(format: String(localized: "items.editorCount", locale: locale), locale: locale, count)
+        String(format: localized("items.editorCount",locale:locale), locale: locale, count)
     }
     static func estimate(items: Int, duels: Int, locale: Locale) -> String {
-        String(format: String(localized: "items.estimate", locale: locale), locale: locale, items, duels)
+        String(format: localized("items.estimate",locale:locale), locale: locale, items, duels)
     }
     static func duplicates(_ count: Int, locale: Locale) -> String {
-        String(format: String(localized: "items.duplicates", locale: locale), locale: locale, count)
+        String(format: localized("items.duplicates",locale:locale), locale: locale, count)
     }
 }
 
@@ -83,54 +92,54 @@ struct ItemGlyph: View {
 }
 extension RankCopy {
     static func continueProgress(_ completed:Int,total:Int,locale:Locale) -> String {
-        String(format:String(localized:"duel.continueProgress",locale:locale),locale:locale,completed,total)
+        String(format:localized("duel.continueProgress",locale:locale),locale:locale,completed,total)
     }
     static func timeEstimate(duels:Int,locale:Locale) -> String {
         let seconds=duels*4
-        if seconds<60 { return String(format:String(localized:"duel.estimatedSeconds",locale:locale),locale:locale,max(1,seconds)) }
-        return String(format:String(localized:"duel.estimatedMinutes",locale:locale),locale:locale,max(1,Int((Double(seconds)/60).rounded())))
+        if seconds<60 { return String(format:localized("duel.estimatedSeconds",locale:locale),locale:locale,max(1,seconds)) }
+        return String(format:localized("duel.estimatedMinutes",locale:locale),locale:locale,max(1,Int((Double(seconds)/60).rounded())))
     }
 }
 extension RankCopy {
     static func round(_ name:RoundName,locale:Locale)->String {
         switch name {
-        case .roundOf(let n): String(format:String(localized:"duel.roundOf",locale:locale),locale:locale,n)
-        case .quarterfinals: String(localized:"Quarterfinals",locale:locale)
-        case .semifinals: String(localized:"Semifinals",locale:locale)
-        case .final: String(localized:"Final",locale:locale)
-        case .numbered(let round,let total): String(format:String(localized:"duel.numberedRound",locale:locale),locale:locale,round,total)
+        case .roundOf(let n): String(format:localized("duel.roundOf",locale:locale),locale:locale,n)
+        case .quarterfinals: localized("Quarterfinals",locale:locale)
+        case .semifinals: localized("Semifinals",locale:locale)
+        case .final: localized("Final",locale:locale)
+        case .numbered(let round,let total): String(format:localized("duel.numberedRound",locale:locale),locale:locale,round,total)
         }
     }
     static func pickHint(_ name:String,locale:Locale)->String {
-        String(format:String(localized:"duel.pickHint",locale:locale),locale:locale,name)
+        String(format:localized("duel.pickHint",locale:locale),locale:locale,name)
     }
 }
 extension RankCopy {
     static func rankingSummary(items:Int,duels:Int,timeMs:Int,locale:Locale)->String {
         let seconds=max(0,timeMs/1000)
         let time=seconds>=60
-        ? String(format:String(localized:"duel.durationMinutes",locale:locale),locale:locale,max(1,seconds/60))
-        : String(format:String(localized:"duel.durationSeconds",locale:locale),locale:locale,seconds)
-        return String(format:String(localized:"ranking.summary",locale:locale),locale:locale,items,duels,time)
+        ? String(format:localized("duel.durationMinutes",locale:locale),locale:locale,max(1,seconds/60))
+        : String(format:localized("duel.durationSeconds",locale:locale),locale:locale,seconds)
+        return String(format:localized("ranking.summary",locale:locale),locale:locale,items,duels,time)
     }
     static func tierCount(_ tier:Tier,count:Int,locale:Locale)->String {
-        String(format:String(localized:"ranking.tierCount",locale:locale),locale:locale,tier.rawValue,count)
+        String(format:localized("ranking.tierCount",locale:locale),locale:locale,tier.rawValue,count)
     }
     static func rankRow(_ position:Int,name:String,tier:Tier,locale:Locale)->String {
-        String(format:String(localized:"ranking.row",locale:locale),locale:locale,position,name,tier.rawValue)
+        String(format:localized("ranking.row",locale:locale),locale:locale,position,name,tier.rawValue)
     }
 }
 extension RankCopy {
     static func slotEstimate(_ count:Int,locale:Locale)->String {
-        String(format:String(localized:"insertion.estimate",locale:locale),locale:locale,count)
+        String(format:localized("insertion.estimate",locale:locale),locale:locale,count)
     }
     static func whereBelongs(_ name:String,locale:Locale)->String {
-        String(format:String(localized:"insertion.whereBelongs",locale:locale),locale:locale,name)
+        String(format:localized("insertion.whereBelongs",locale:locale),locale:locale,name)
     }
     static func landed(_ name:String,position:Int,locale:Locale)->String {
-        String(format:String(localized:"insertion.landed",locale:locale),locale:locale,name,position)
+        String(format:localized("insertion.landed",locale:locale),locale:locale,name,position)
     }
     static func placed(_ count:Int,locale:Locale)->String {
-        String(format:String(localized:"insertion.placed",locale:locale),locale:locale,count)
+        String(format:localized("insertion.placed",locale:locale),locale:locale,count)
     }
 }

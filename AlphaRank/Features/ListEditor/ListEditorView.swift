@@ -18,7 +18,7 @@ struct NewListEntryView: View {
     }
     private func create() async {
         guard id == nil else { return }
-        id = await store.createDraft(untitled:String(localized:"Untitled list",locale:locale))
+        id = await store.createDraft(untitled:RankCopy.localized("Untitled list",locale:locale))
     }
 }
 
@@ -41,7 +41,7 @@ struct ListEditorView: View {
         _form = State(initialValue:DraftEdit(title:isNew ? "" : list.title,emoji:list.emoji,category:list.category,accent:list.accent,items:list.items))
     }
     private var normalized: DraftNormalization {
-        normalizeDraft(form,untitled:String(localized:"Untitled list",locale:locale))
+        normalizeDraft(form,untitled:RankCopy.localized("Untitled list",locale:locale))
     }
     var body: some View {
         List {
@@ -159,7 +159,7 @@ struct ListEditorView: View {
             }
             .padding(Spacing.sp4).background(Palette.bg)
         }
-        .onChange(of:form) { _, newValue in _ = store.updateDraft(id,edit:newValue,untitled:String(localized:"Untitled list",locale:locale)) }
+        .onChange(of:form) { _, newValue in _ = store.updateDraft(id,edit:newValue,untitled:RankCopy.localized("Untitled list",locale:locale)) }
         .onDisappear { Task { await store.flushSave() } }
         .confirmationDialog("Delete item?",isPresented:$showDelete,titleVisibility:.visible) {
             Button("Delete",role:.destructive) {
@@ -173,7 +173,7 @@ struct ListEditorView: View {
         let id=item.wrappedValue.id
         let index=form.items.firstIndex { $0.id == id } ?? 0
         return HStack(spacing:Spacing.sp2) {
-            TextField("Item emoji",text:Binding(get:{item.wrappedValue.emoji ?? ""},set:{item.wrappedValue.emoji=$0.isEmpty ? nil : String($0.suffix(1))}))
+            TextField("Item emoji",text:Binding(get:{item.wrappedValue.emoji ?? ""},set:{item.wrappedValue.emoji=$0.isEmpty ? nil : String($0.suffix(1))}),prompt:Text(Image(systemName:"face.smiling")).foregroundStyle(Palette.ink3))
                 .rankFont(.h2)
                 .multilineTextAlignment(.center)
                 .frame(width:44).frame(minHeight:44)
@@ -201,7 +201,7 @@ struct ListEditorView: View {
         focus=nil
         moving=false
         busy=true
-        _ = store.updateDraft(id,edit:form,untitled:String(localized:"Untitled list",locale:locale))
+        _ = store.updateDraft(id,edit:form,untitled:RankCopy.localized("Untitled list",locale:locale))
         Task {
             defer { busy=false }
             guard await store.flushSave() else { return }

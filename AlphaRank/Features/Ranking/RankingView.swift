@@ -46,6 +46,7 @@ struct RankingView:View {
                             rankRow(list,item:item,position:position,tier:tier)
                                 .listRowBackground(Palette.surface)
                                 .listRowSeparator(.hidden)
+                                .listRowInsets(EdgeInsets(top:0,leading:Spacing.sp4,bottom:0,trailing:Spacing.sp4))
                         }
                     }
                     .onMove { from,to in
@@ -56,6 +57,7 @@ struct RankingView:View {
                 }
             }
             .listStyle(.insetGrouped)
+            .listSectionSpacing(Spacing.sp3)
             .scrollContentBackground(.hidden)
             .background(ArenaBackground())
             .navigationTitle("Ranking").navigationBarTitleDisplayMode(.inline)
@@ -89,7 +91,7 @@ struct RankingView:View {
                     }
                 }.padding(Spacing.sp4).background(Palette.bg)
             }
-            .confirmationDialog("Manual arrangement will be replaced by the duels' result.",isPresented:$confirmReplace,titleVisibility:.visible) {
+            .alert("Manual arrangement will be replaced by the duels' result.",isPresented:$confirmReplace) {
                 Button("Continue") { replaceManual=true;addSheet=true }
                 Button("Cancel",role:.cancel) {}
             }

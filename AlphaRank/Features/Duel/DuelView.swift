@@ -77,7 +77,7 @@ struct DuelView: View {
                 .accessibilityIdentifier("duelUndo")
             }
         }
-        .confirmationDialog("Take a break? Your progress is saved.",isPresented:$confirmPause,titleVisibility:.visible) {
+        .alert("Take a break? Your progress is saved.",isPresented:$confirmPause) {
             Button("Take a break") {
                 leaving=true
                 Task {
@@ -122,8 +122,8 @@ struct DuelView: View {
             .frame(maxWidth:.infinity,minHeight:height)
             .background(Palette.surface)
             .overlay(alignment:top ? .bottom : .top) { Rectangle().fill(color).frame(height:6) }
-            .clipShape(CutCorner())
-            .overlay(CutCorner().stroke(color,lineWidth:chosen ? Spacing.sp1 : 0))
+            .clipShape(CutCorner(top:top))
+            .overlay(CutCorner(top:top).stroke(color,lineWidth:chosen ? Spacing.sp1 : 0))
             .opacity(rejected ? 0.4 : 1)
             .offset(y:rejected && !reducedMotion ? Spacing.sp2 : 0)
             .scaleEffect(reducedMotion ? 1 : chosen ? 1.02 : controller.selection == .tie ? 0.96 : 1)

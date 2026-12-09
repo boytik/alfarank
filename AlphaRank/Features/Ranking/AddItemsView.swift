@@ -22,7 +22,7 @@ struct AddItemsView:View {
                         VStack(spacing:Spacing.sp3) {
                             ForEach($rows) { $item in
                                 HStack(spacing:Spacing.sp2) {
-                                    TextField("Item emoji",text:Binding(get:{item.emoji ?? ""},set:{item.emoji=$0.isEmpty ? nil : String($0.suffix(1))}))
+                                    TextField("Item emoji",text:Binding(get:{item.emoji ?? ""},set:{item.emoji=$0.isEmpty ? nil : String($0.suffix(1))}),prompt:Text(Image(systemName:"face.smiling")).foregroundStyle(Palette.ink3))
                                         .rankFont(.h2).frame(width:44).frame(minHeight:44)
                                     TextField("Item name",text:$item.name)
                                         .rankFont(.body).frame(minHeight:44)
@@ -31,7 +31,8 @@ struct AddItemsView:View {
                                         .onSubmit { focus=nil }
                                         .onChange(of:item.name){_,value in if value.count>40 { item.name=String(value.prefix(40)) } }
                                     Button {
-                                        rows.removeAll { $0.id==item.id }
+                                        let itemID=item.id
+                                        rows.removeAll { $0.id==itemID }
                                         if rows.isEmpty { rows=[Item(name:"",seed:1)] }
                                     } label: {
                                         Label("Remove row",systemImage:"minus.circle").labelStyle(.iconOnly).frame(width:44,height:44)

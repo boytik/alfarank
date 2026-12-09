@@ -70,13 +70,20 @@ extension View {
     func rankFont(_ role: Typography) -> some View { modifier(RankTypography(role)) }
 }
 struct CutCorner: Shape {
+    var top = false
     func path(in rect: CGRect) -> Path {
         let cut = min(Spacing.sp4, rect.width, rect.height)
         return Path { p in
             p.move(to: .zero)
-            p.addLine(to: CGPoint(x: rect.maxX, y: 0))
-            p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - cut))
-            p.addLine(to: CGPoint(x: rect.maxX - cut, y: rect.maxY))
+            if top {
+                p.addLine(to: CGPoint(x:rect.maxX-cut,y:0))
+                p.addLine(to: CGPoint(x:rect.maxX,y:cut))
+                p.addLine(to: CGPoint(x:rect.maxX,y:rect.maxY))
+            } else {
+                p.addLine(to: CGPoint(x: rect.maxX, y: 0))
+                p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - cut))
+                p.addLine(to: CGPoint(x: rect.maxX - cut, y: rect.maxY))
+            }
             p.addLine(to: CGPoint(x: 0, y: rect.maxY))
             p.closeSubpath()
         }

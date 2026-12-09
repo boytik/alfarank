@@ -34,7 +34,7 @@ for name in ["Localizable", "InfoPlist"] {
     }
     if name == "Localizable" { keys = Set(catalog.strings.keys) }
 }
-let pattern = #"\b(?:Text|Button|Label|Picker|TextField|LocalizedStringKey|String\(localized:|navigationTitle|alert|accessibilityLabel|page)\s*\(\s*"([^"\n]+)""#
+let pattern = #"\b(?:Text|Button|Label|Picker|TextField|LocalizedStringKey|localized|String\(localized:|navigationTitle|alert|accessibilityLabel|page)\s*\(\s*"([^"\n]+)""#
 let regex = try NSRegularExpression(pattern: pattern)
 if let enumerator = FileManager.default.enumerator(at: root.appendingPathComponent("AlphaRank"), includingPropertiesForKeys: nil) {
     for case let url as URL in enumerator where url.pathExtension == "swift" {

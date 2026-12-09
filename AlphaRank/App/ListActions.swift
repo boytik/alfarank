@@ -212,3 +212,17 @@ extension AppStore {
         return await commit(candidate)
     }
 }
+
+extension AppStore {
+    func resetCompletedRanking(_ id: ID) async -> Bool {
+        guard let index = data.lists.firstIndex(where: { $0.id == id && $0.status == .done }) else { return false }
+        var candidate = data
+        var list = candidate.lists[index]
+        list.status = .draft; list.duels = []; list.order = []; list.manualOrder = nil
+        list.tierCuts = nil; list.undos = 0; list.phase = nil; list.pending = []; list.above = nil
+        list.completedAt = nil; list.revealSeen = false; list.updatedAt = timestamp()
+        for index in list.items.indices { list.items[index].unranked = false; list.items[index].seed = index + 1 }
+        candidate.lists[index] = list
+        return await commit(candidate)
+    }
+}

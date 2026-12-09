@@ -115,6 +115,7 @@ final class CoreRankingUITests:XCTestCase {
         XCTAssertTrue(summary.label.contains("8 items"))
         XCTAssertTrue(summary.label.contains("\(answered) duels"))
         capture("05 ranking",app)
+        reveal(rankRow(1,app),in:app)
         let originalFirst=rankRow(1,app).label
         XCTAssertTrue(originalFirst.contains("tier S"))
         for position in 1...8 {
@@ -128,16 +129,19 @@ final class CoreRankingUITests:XCTestCase {
         XCTAssertTrue(firstCard(app).waitForExistence(timeout:10))
         firstCard(app).tap()
         XCTAssertTrue(app.navigationBars["Ranking"].waitForExistence(timeout:5))
+        reveal(rankRow(1,app),in:app)
         XCTAssertEqual(rankRow(1,app).label, originalFirst)
         app.buttons["rankActions-1"].tap()
         app.buttons["Move down"].tap()
         XCTAssertTrue(app.buttons["resetOrder"].waitForExistence(timeout:5))
+        reveal(rankRow(1,app),in:app)
         let changed=rankRow(1,app).label
         XCTAssertNotEqual(changed,originalFirst)
         app.terminate();app.launch()
         XCTAssertTrue(firstCard(app).waitForExistence(timeout:10))
         firstCard(app).tap()
         XCTAssertTrue(app.buttons["resetOrder"].waitForExistence(timeout:5))
+        reveal(rankRow(1,app),in:app)
         XCTAssertEqual(rankRow(1,app).label,changed)
         app.buttons["addItems"].tap()
         XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout:5))

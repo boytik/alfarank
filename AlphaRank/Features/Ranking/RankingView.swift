@@ -9,15 +9,25 @@ struct RankingView:View {
     let onEdit:()->Void
     let onRestart:()->Void
     let onReplay: () -> Void
+    let onShare: () -> Void
+    let onStats: () -> Void
+    let onRerank: (ID) -> Void
+    let onDuplicate: (ID) -> Void
     @Environment(\.locale) private var locale
     @State private var moving=false
     @State private var busy=false
     @State private var addSheet=false
     @State private var confirmReplace=false
     @State private var replaceManual=false
+    @State private var selectedItem: Item?
+    @State private var confirmReset = false
+    @State private var confirmDelete = false
+    @State private var showUnranked = false
     var body:some View {
         if let list=store.list(id),list.status == .done {
             let order=list.visibleOrder
+            let tally = records(list.duels)
+            let unranked = list.items.filter { !order.contains($0.id) }
             List {
                 Section {
                     VStack(alignment:.leading,spacing:Spacing.sp2) {
@@ -27,6 +37,7 @@ struct RankingView:View {
                         Text(verbatim:RankCopy.rankingSummary(items:order.count,duels:list.duels.filter{ !$0.voided }.count,timeMs:list.duels.filter{ !$0.voided }.reduce(0){$0+$1.decisionMs},locale:locale))
                             .rankFont(.small).foregroundStyle(Palette.ink2)
                             .accessibilityIdentifier("rankingSummary")
+                        RankPodium(items: order.prefix(3).compactMap { id in list.items.first { $0.id == id } }, photos: store.photos)
                     }.frame(maxWidth:.infinity,alignment:.leading).padding(.vertical,Spacing.sp2)
                     .listRowBackground(Palette.bg)
                     .listRowSeparator(.hidden)
@@ -46,7 +57,7 @@ struct RankingView:View {
                     ForEach(order,id:\.self) { itemID in
                         if let position=order.firstIndex(of:itemID),let item=list.items.first(where:{$0.id==itemID}),
                            let tier=store.rankTier(list,position:position+1) {
-                            rankRow(list,item:item,position:position,tier:tier)
+                            rankRow(list,item:item,position:position,tier:tier,record:tally[item.id, default: Record()])
                                 .listRowBackground(Palette.surface)
                                 .listRowSeparator(.hidden)
                                 .listRowInsets(EdgeInsets(top:0,leading:Spacing.sp4,bottom:0,trailing:Spacing.sp4))
@@ -57,6 +68,22 @@ struct RankingView:View {
                         next.move(fromOffsets:from,toOffset:to)
                         changeOrder(next)
                     }
+                }
+                if !unranked.isEmpty {
+                    Section {
+                        DisclosureGroup(isExpanded: $showUnranked) {
+                            ForEach(unranked) { item in
+                                Button { selectedItem = item } label: {
+                                    HStack {
+                                        ItemGlyph(item: item, size: 28, photos: store.photos)
+                                        Text(verbatim: item.name)
+                                    }.frame(minHeight: 44)
+                                }.buttonStyle(.plain)
+                            }
+                        } label: {
+                            Text(verbatim: String(format: RankCopy.localized("ranking.unranked", locale: locale), locale: locale, unranked.count))
+                        }
+                    }.listRowBackground(Palette.surface)
                 }
             }
             .listStyle(.insetGrouped)
@@ -69,14 +96,17 @@ struct RankingView:View {
             .toolbar {
                 ToolbarItem(placement:.topBarTrailing) {
                     Menu {
+                        Button("Edit list", systemImage: "pencil", action: onEdit)
+                        Button("Duplicate", systemImage: "plus.square.on.square") { duplicate(list, rerank: false) }
+                        Button("Re-rank", systemImage: "arrow.clockwise") { duplicate(list, rerank: true) }
+                        Button("Archive", systemImage: "archivebox") {
+                            Task { if await store.archiveList(id, archived: true) { onRestart() } }
+                        }
                         Button("Replay reveal", systemImage: "crown", action: onReplay)
+                        Button("Reset ranking", systemImage: "arrow.counterclockwise", role: .destructive) { confirmReset = true }
+                        Button("Delete", systemImage: "trash", role: .destructive) { confirmDelete = true }
                     } label: { Image(systemName: "ellipsis.circle").frame(minWidth: 44, minHeight: 44) }
                     .accessibilityLabel("List actions")
-                }
-                ToolbarItem(placement:.topBarTrailing) {
-                    Button(action: onEdit) {
-                        Label("Edit list", systemImage: "pencil").labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
-                    }
                 }
                 ToolbarItem(placement:.topBarTrailing) {
                     Button { moving.toggle() } label:{ Text(moving ? "Done" : "Reorder").frame(minHeight:44) }
@@ -104,11 +134,38 @@ struct RankingView:View {
                             .buttonStyle(RankButtonStyle(kind:.secondary))
                             .accessibilityIdentifier("addItems")
                     }
+                    HStack(spacing: Spacing.sp2) {
+                        Button("Share", action: onShare).buttonStyle(RankButtonStyle())
+                            .accessibilityIdentifier("shareRanking")
+                        Button("Stats", action: onStats).buttonStyle(RankButtonStyle(kind: .secondary))
+                            .accessibilityIdentifier("rankingStats")
+                    }
                 }.padding(Spacing.sp4).background(Palette.bg)
             }
             .alert("Manual arrangement will be replaced by the duels' result.",isPresented:$confirmReplace) {
                 Button("Continue") { replaceManual=true;addSheet=true }
                 Button("Cancel",role:.cancel) {}
+            }
+            .confirmationDialog("Reset ranking?", isPresented: $confirmReset, titleVisibility: .visible) {
+                Button("Reset ranking", role: .destructive) { Task { if await store.resetCompletedRanking(id) { onRerank(id) } } }
+                Button("Cancel", role: .cancel) {}
+            }
+            .confirmationDialog("Delete list?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button("Delete", role: .destructive) { Task { if await store.deleteForUndo(id) { onRestart() } } }
+                Button("Cancel", role: .cancel) {}
+            }
+            .sheet(item: $selectedItem) { item in
+                RankSheet {
+                    VStack(spacing: Spacing.sp4) {
+                        ItemGlyph(item: item, size: 96, photos: store.photos)
+                        Text(verbatim: item.name).rankFont(.h1)
+                        if let position = order.firstIndex(of: item.id) {
+                            Text(verbatim: RankCopy.rankRow(position + 1, name: item.name, tier: store.rankTier(list, position: position+1) ?? .c, locale: locale))
+                        } else { Text("Not rated") }
+                        Text(verbatim: rankRecord(tally[item.id, default: Record()])).rankFont(.h2)
+                        Button("Done") { selectedItem = nil }.buttonStyle(RankButtonStyle(kind: .secondary))
+                    }
+                }
             }
             .sheet(isPresented:$addSheet) {
                 AddItemsView(store:store,list:list,replaceManualOrder:replaceManual,onStarted:onStartInsertion)
@@ -120,7 +177,7 @@ struct RankingView:View {
         if noticeIDs.count==1 { return RankCopy.landed(item.name,position:position+1,locale:locale) }
         return RankCopy.placed(noticeIDs.count,locale:locale)
     }
-    private func rankRow(_ list:RankList,item:Item,position:Int,tier:Tier)->some View {
+    private func rankRow(_ list:RankList,item:Item,position:Int,tier:Tier,record:Record)->some View {
         let order=list.visibleOrder
         let newTier=position==0 || store.rankTier(list,position:position) != tier
         let count=store.rankTierCounts(list)[Tier.allCases.firstIndex(of:tier) ?? 0]
@@ -138,17 +195,22 @@ struct RankingView:View {
             }
             HStack(spacing:Spacing.sp2) {
                 Rectangle().fill(tier.color).frame(width:Spacing.sp1)
-                HStack(spacing:Spacing.sp2) {
+                Button { selectedItem = item } label: {
+                    HStack(spacing:Spacing.sp2) {
                     Text(verbatim:(position+1).formatted(.number.locale(locale))).rankFont(.h3).monospacedDigit()
                         .foregroundStyle(Palette.ink2).frame(minWidth:Spacing.sp6)
                     ItemGlyph(item:item,size:28,photos:store.photos).frame(minWidth:Spacing.sp6)
-                    Text(verbatim:item.name).rankFont(.body)
-                        .frame(maxWidth:.infinity,alignment:.leading)
+                    VStack(alignment: .leading, spacing: Spacing.sp1) {
+                        Text(verbatim:item.name).rankFont(.body)
+                        Text(verbatim: rankRecord(record)).rankFont(.micro).monospacedDigit().foregroundStyle(Palette.ink2)
+                    }.frame(maxWidth:.infinity,alignment:.leading)
                     if position==0 {
                         Image(systemName:"crown.fill").foregroundStyle(Palette.gold).accessibilityHidden(true)
                     }
                 }
-                .frame(minHeight:56)
+                    .frame(minHeight:56)
+                    .contentShape(Rectangle())
+                }.buttonStyle(.plain)
                 .accessibilityElement(children:.ignore)
                 .accessibilityLabel(Text(verbatim:RankCopy.rankRow(position+1,name:item.name,tier:tier,locale:locale)))
                 .accessibilityIdentifier("rankingRow-\(position+1)")
@@ -169,6 +231,16 @@ struct RankingView:View {
             }
         }
         .foregroundStyle(Palette.ink)
+    }
+    private func rankRecord(_ record: Record) -> String { "\(record.wins)–\(record.losses)–\(record.ties)" }
+    private func duplicate(_ list: RankList, rerank: Bool) {
+        let format = RankCopy.localized("library.copyTitle", locale: locale)
+        let title = String(format: format, locale: locale, String(list.title.prefix(max(0, 60 - String(format: format, locale: locale, "").count))))
+        Task {
+            if let copy = await store.duplicateList(list.id, title: title) {
+                if rerank { onRerank(copy) } else { onDuplicate(copy) }
+            }
+        }
     }
     private func changeOrder(_ order:[ID]?) {
         guard !busy else { return }

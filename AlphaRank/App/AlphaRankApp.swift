@@ -2,13 +2,24 @@ import SwiftUI
 
 @main
 struct AlphaRankApp: App {
-    @AppStorage("foundationTheme") private var theme: Theme = .system
-    @AppStorage("foundationName") private var name = ""
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var data = AppData()
+    @State private var loaded = false
+    @State private var failed = false
+    private let repository = DataRepository()
+    private var theme: Binding<Theme> { $data.settings.theme }
+    private var name: Binding<String> {
+        Binding(get: { data.profile.name ?? "" }, set: { data.profile.name = $0.isEmpty ? nil : $0 })
+    }
+    private func flushSave() async {
+        guard loaded else { return }
+        do { try await repository.save(data) } catch { failed = true }
+    }
     @State private var selection = 0
     @State private var path: [Route] = []
     var body: some Scene {
         WindowGroup {
-            TabView(selection: $selection) {
+            if loaded { TabView(selection: $selection) {
                 NavigationStack(path: $path) {
                     page("My lists", routes: [.newList, .templates, .ranking("preview"), .champions, .onboarding, .challenge("preview"), .result("preview")])
                         .navigationDestination(for: Route.self) { route in
@@ -21,7 +32,7 @@ struct AlphaRankApp: App {
                     ScrollView {
                         VStack(alignment: .leading, spacing: Spacing.sp4) {
                             Text("Profile").rankFont(.h1)
-                            TextField("Name", text: $name).textFieldStyle(.roundedBorder)
+                            TextField("Name", text: name).textFieldStyle(.roundedBorder)
                                 .frame(minHeight: 44)
                         }.padding(Spacing.sp4).frame(maxWidth: 520)
                     }.background(ArenaBackground()).navigationTitle("Profile")
@@ -30,7 +41,7 @@ struct AlphaRankApp: App {
                     ScrollView {
                         VStack(alignment: .leading, spacing: Spacing.sp4) {
                             Text("Theme").rankFont(.h2)
-                            Picker("Theme", selection: $theme) {
+                            Picker("Theme", selection: theme) {
                                 ForEach(Theme.allCases, id: \.self) { Text($0.title).tag($0) }
                             }.pickerStyle(.inline)
                         }.padding(Spacing.sp4).frame(maxWidth: 520)
@@ -38,9 +49,17 @@ struct AlphaRankApp: App {
                 }.tabItem { Label("Settings", systemImage: "gearshape") }.tag(2)
             }
             .tint(Palette.redText)
-            .preferredColorScheme(theme.colorScheme)
+            .preferredColorScheme(data.settings.theme.colorScheme)
+            .onChange(of: data) { _, _ in Task { await flushSave() } }
+            .onChange(of: scenePhase) { _, phase in if phase != .active { Task { await flushSave() } } }
             .onOpenURL { url in
                 if let route = Route(url: url) { selection = 0; path = [route] }
+            }
+            } else if failed { Text("Unable to load data") }
+            else {
+                ProgressView().task {
+                    do { data = try await repository.load(); loaded = true } catch { failed = true }
+                }
             }
         }
     }

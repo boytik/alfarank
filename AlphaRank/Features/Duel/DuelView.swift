@@ -21,7 +21,7 @@ struct DuelView: View {
                 if let list=store.list(id),let pair=controller.pair,
                    let top=list.items.first(where:{$0.id==pair.top}),
                    let bottom=list.items.first(where:{$0.id==pair.bottom}) {
-                    let cardHeight=max(144,(geometry.size.height-156)/2)
+                    let cardHeight=max(144,(geometry.size.height-190)/2)
                     VStack(spacing:Spacing.sp3) {
                         header(list,pair.ask)
                         VStack(spacing:Spacing.sp5) {
@@ -92,7 +92,6 @@ struct DuelView: View {
         } message: { Text("Your answer was not saved. Please try again.") }
         .task {
             controller.refresh()
-            if controller.finished { onFinished() }
         }
         .onChange(of:controller.finished) { _, value in if value { onFinished() } }
     }
@@ -107,7 +106,7 @@ struct DuelView: View {
                 Spacer()
                 Text(verbatim:list.title).rankFont(.micro).foregroundStyle(Palette.ink2)
             }
-            RankProgress(completed:list.currentPhaseDuels.count,total:store.estimatedPhaseDuels(list))
+            RankProgress(completed:controller.completedCount,total:controller.totalCount)
                 .accessibilityIdentifier("duelProgress")
         }.foregroundStyle(Palette.ink)
     }

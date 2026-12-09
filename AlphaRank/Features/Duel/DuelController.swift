@@ -19,6 +19,8 @@ final class DuelController {
     private(set) var busy=false
     private(set) var selection: DuelSelection?
     private(set) var finished=false
+    private(set) var completedCount=0
+    private(set) var totalCount=0
     private var shownAt=ContinuousClock.now
     @ObservationIgnored private var readiness: Task<Void,Never>?
     init(store:AppStore,id:ID) { self.store=store; self.id=id }
@@ -27,6 +29,7 @@ final class DuelController {
         readiness?.cancel()
         selection=nil
         ready=false
+        if let list=store.list(id) { completedCount=list.currentPhaseDuels.count; totalCount=store.estimatedPhaseDuels(list) }
         guard case .ask(let ask)?=store.currentPlan(id) else {
             pair=nil
             finished=store.list(id)?.status == .done
@@ -51,6 +54,8 @@ final class DuelController {
             selection=nil; ready=true; busy=false
             return
         }
+        completedCount += 1
+        if case .done = next { totalCount=completedCount }
         // Data is already durable. Keep the selected cards visible briefly.
         try? await Task.sleep(for:.milliseconds(reducedMotion ? 150 : 450))
         busy=false

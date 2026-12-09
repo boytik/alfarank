@@ -35,7 +35,12 @@ final class CoreRankingUITests:XCTestCase {
     }
     @MainActor private func readyOrDone(_ app:XCUIApplication)->Bool {
         wait("Next duel or ranking did not appear") {
-            app.navigationBars["Ranking"].exists || app.buttons.matching(NSPredicate(format:"identifier == %@ AND enabled == YES","duelTop")).firstMatch.exists
+            if app.buttons["seeFullRanking"].exists {
+                capture("Alpha reveal", app)
+                app.buttons["seeFullRanking"].tap()
+                return app.navigationBars["Ranking"].exists
+            }
+            return app.navigationBars["Ranking"].exists || app.buttons.matching(NSPredicate(format:"identifier == %@ AND enabled == YES","duelTop")).firstMatch.exists
         }
     }
     @MainActor private func rankRow(_ position:Int,_ app:XCUIApplication)->XCUIElement {
@@ -102,6 +107,7 @@ final class CoreRankingUITests:XCTestCase {
             if app.navigationBars["Ranking"].exists { break }
             top.tap();answered+=1
         }
+        guard readyOrDone(app) else { return }
         XCTAssertTrue(app.navigationBars["Ranking"].waitForExistence(timeout:8))
         XCTAssertTrue((12...17).contains(answered))
         let summary=app.staticTexts["rankingSummary"]

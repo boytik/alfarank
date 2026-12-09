@@ -57,14 +57,21 @@ struct AlphaRankApp: App {
                                 PreDuelView(store:store,id:id,onDuel:{ path.append(.duel(id)) }, onEdit: { path.append(.edit(id)) }, onRestart: { path = [] })
                             case .duel(let id):
                                 DuelView(store:store,id:id,onPause:{ path=[] },onFinished:{ inserted in
-                                    if store.list(id)?.status == .done {
-                                        noticeIDs=inserted;noticeListID=id;path=[.ranking(id)]
+                                    if let list = store.list(id), list.status == .done {
+                                        noticeIDs = inserted; noticeListID = id
+                                        Task {
+                                            if inserted.isEmpty, list.goal == .full, !list.revealSeen, await store.markRevealSeen(id) {
+                                                path = [.reveal(id)]
+                                            } else { path = [.ranking(id)] }
+                                        }
                                     }
                                 })
+                            case .reveal(let id):
+                                RevealView(store: store, id: id, onRanking: { path = [.ranking(id)] }, onShare: { path = [.ranking(id), .share(id)] })
                             case .ranking(let id):
                                 RankingView(store:store,id:id,noticeIDs:noticeListID==id ? noticeIDs:[],
                                     onDismissNotice:{ noticeIDs=[];noticeListID=nil },
-                                    onStartInsertion:{ path=[.duel(id)] }, onEdit: { path.append(.edit(id)) }, onRestart: { path = [] })
+                                    onStartInsertion:{ path=[.duel(id)] }, onEdit: { path.append(.edit(id)) }, onRestart: { path = [] }, onReplay: { path = [.reveal(id)] })
                             case .share: SharePreview()
                             default: page(route.title,routes:route.next)
                             }

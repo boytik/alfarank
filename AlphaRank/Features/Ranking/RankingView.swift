@@ -8,6 +8,7 @@ struct RankingView:View {
     let onStartInsertion:()->Void
     let onEdit:()->Void
     let onRestart:()->Void
+    let onReplay: () -> Void
     @Environment(\.locale) private var locale
     @State private var moving=false
     @State private var busy=false
@@ -66,6 +67,12 @@ struct RankingView:View {
             .navigationTitle("Ranking").navigationBarTitleDisplayMode(.inline)
             .environment(\.editMode,.constant(moving ? .active : .inactive))
             .toolbar {
+                ToolbarItem(placement:.topBarTrailing) {
+                    Menu {
+                        Button("Replay reveal", systemImage: "crown", action: onReplay)
+                    } label: { Image(systemName: "ellipsis.circle").frame(minWidth: 44, minHeight: 44) }
+                    .accessibilityLabel("List actions")
+                }
                 ToolbarItem(placement:.topBarTrailing) {
                     Button(action: onEdit) {
                         Label("Edit list", systemImage: "pencil").labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)

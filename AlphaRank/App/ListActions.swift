@@ -203,3 +203,12 @@ extension AppStore {
         try? await photos.remove(key)
     }
 }
+
+extension AppStore {
+    func markRevealSeen(_ id: ID) async -> Bool {
+        guard let index = data.lists.firstIndex(where: { $0.id == id && $0.status == .done && !$0.revealSeen }) else { return false }
+        var candidate = data
+        candidate.lists[index].revealSeen = true
+        return await commit(candidate)
+    }
+}

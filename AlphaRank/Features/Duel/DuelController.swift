@@ -24,6 +24,7 @@ final class DuelController {
     private(set) var completedCount=0
     private(set) var totalCount=0
     private(set) var insertedIDs:[ID]=[]
+    private(set) var rematchOrigin: Int?
     private var shownAt=ContinuousClock.now
     @ObservationIgnored private var readiness: Task<Void,Never>?
     init(store:AppStore,id:ID) { self.store=store; self.id=id }
@@ -34,7 +35,10 @@ final class DuelController {
         ready=false
         if let list=store.list(id) {
             completedCount=list.currentPhaseDuels.count; totalCount=store.estimatedPhaseDuels(list)
-            if list.phase == .insert { insertedIDs=list.pending }
+            if list.phase == .insert {
+                insertedIDs=list.pending
+                rematchOrigin = list.pending.first.flatMap { list.order.firstIndex(of: $0) }.map { $0 + 1 }
+            }
         }
         guard case .ask(let ask)?=store.currentPlan(id) else {
             pair=nil

@@ -75,7 +75,7 @@ extension AppStore {
         var list = current
         if restart && list.phase == .insert {
             // Restart the current insertion without disturbing the previous ranking.
-            let ids = Set(list.currentPhaseDuels.map(\.id))
+            let ids = Set(list.currentPhaseDuels.filter { $0.mode != .rematch }.map(\.id))
             list.duels.removeAll { ids.contains($0.id) }
         } else {
             list.goal = .full
@@ -116,18 +116,11 @@ extension AppStore {
         let next = plan(snapshot(list))
         if case .done(let done) = next {
             let initial = list.phase == .rank
-            if !initial, var cuts = list.tierCuts {
-                let pending = Set(list.pending)
-                for (position, itemID) in done.order.enumerated() where pending.contains(itemID) {
-                    cuts = tierCutsAfterInsertion(cuts, position: position + 1) ?? tierCounts(done.order.count)
-                }
-                list.tierCuts = cuts
+            if initial {
+                list.order = done.order; list.phase = nil; list.pending = []; list.above = nil; list.status = .done
+            } else {
+                applyInsertionResult(&list, done.order)
             }
-            list.order = done.order
-            list.phase = nil
-            list.pending = []
-            list.above = nil
-            list.status = .done
             if initial {
                 list.completedAt = time
                 candidate.profile.totals.listsDone += 1
@@ -138,7 +131,7 @@ extension AppStore {
     }
     func undo(_ id: ID) async -> Bool {
         guard let index = data.lists.firstIndex(where: { $0.id == id && $0.status == .ranking }),
-              let last = data.lists[index].currentPhaseDuels.last else { return false }
+              let last = data.lists[index].currentPhaseDuels.last, last.mode != .rematch else { return false }
         var candidate = data
         candidate.lists[index].duels.removeAll { $0.id == last.id }
         candidate.lists[index].undos += 1
@@ -153,8 +146,9 @@ extension AppStore {
     func estimateFullDuels(_ count: Int) -> Int { maxDuels(count) }
     func estimatedPhaseDuels(_ list: RankList) -> Int {
         if list.phase == .insert {
-            return list.pending.indices.reduce(0) { total, index in
-                total + totalRounds(list.order.count + index + 1)
+            let base = list.order.filter { !list.pending.contains($0) }.count
+            return list.pending.indices.reduce(list.above == nil ? 0 : 1) { total, index in
+                total + totalRounds(base + index + 1)
             }
         }
         switch list.goal {

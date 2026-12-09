@@ -4,6 +4,7 @@ struct RankingView:View {
     let store:AppStore
     let id:ID
     let noticeIDs:[ID]
+    let rematchOrigin: Int?
     let onDismissNotice:()->Void
     let onStartInsertion:()->Void
     let onEdit:()->Void
@@ -23,6 +24,7 @@ struct RankingView:View {
     @State private var confirmReset = false
     @State private var confirmDelete = false
     @State private var showUnranked = false
+    @State private var rematchMessage: String?
     var body:some View {
         if let list=store.list(id),list.status == .done {
             let order=list.visibleOrder
@@ -122,13 +124,13 @@ struct RankingView:View {
             .disabled(busy)
             .safeAreaInset(edge:.bottom) {
                 VStack(spacing:Spacing.sp2) {
-                    if let notice=notice(list) {
+                    if let notice = rematchMessage ?? notice(list) {
                         Text(verbatim:notice).rankFont(.small).foregroundStyle(Palette.surface)
                             .padding(Spacing.sp3).frame(maxWidth:.infinity)
                             .background(Palette.ink,in:RoundedRectangle(cornerRadius:Radius.md))
                             .accessibilityIdentifier("insertionNotice")
                             .task {
-                                do { try await Task.sleep(for:.seconds(5));onDismissNotice() } catch {}
+                                do { try await Task.sleep(for:.seconds(5));rematchMessage = nil;onDismissNotice() } catch {}
                             }
                     }
                     if list.items.count<64 {
@@ -161,7 +163,7 @@ struct RankingView:View {
             }
             .sheet(item: $selectedItem) { item in
                 ItemDetailsView(store: store, listID: id, itemID: item.id,
-                                onClose: { selectedItem = nil }, onDraft: { onDuplicate(id) })
+                                onClose: { selectedItem = nil }, onDraft: { onDuplicate(id) }, onRematch: handleRematch)
             }
             .sheet(isPresented:$addSheet) {
                 AddItemsView(store:store,list:list,replaceManualOrder:replaceManual,onStarted:onStartInsertion)
@@ -170,8 +172,23 @@ struct RankingView:View {
     }
     private func notice(_ list:RankList)->String? {
         guard let first=noticeIDs.first,let item=list.items.first(where:{$0.id==first}),let position=list.order.firstIndex(of:first) else { return nil }
+        if let from = rematchOrigin { return movedText(item.name, from: from, to: position+1) }
         if noticeIDs.count==1 { return RankCopy.landed(item.name,position:position+1,locale:locale) }
         return RankCopy.placed(noticeIDs.count,locale:locale)
+    }
+    private func movedText(_ name: String, from: Int, to: Int) -> String {
+        String(format: RankCopy.localized("rematch.moved", locale: locale), locale: locale, name, from, to)
+    }
+    private func handleRematch(_ outcome: RematchOutcome) {
+        switch outcome {
+        case .same: rematchMessage = RankCopy.localized("Same as before", locale: locale)
+        case .tied: rematchMessage = RankCopy.localized("Tie recorded", locale: locale)
+        case .pending: onStartInsertion()
+        case .moved(let item, let from, let to):
+            if let name = store.list(id)?.items.first(where: { $0.id == item })?.name {
+                rematchMessage = movedText(name, from: from, to: to)
+            }
+        }
     }
     private func rankRow(_ list:RankList,item:Item,position:Int,tier:Tier,record:Record)->some View {
         let order=list.visibleOrder

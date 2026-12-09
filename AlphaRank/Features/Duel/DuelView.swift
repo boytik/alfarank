@@ -4,14 +4,14 @@ struct DuelView: View {
     let store:AppStore
     let id:ID
     let onPause:()->Void
-    let onFinished:([ID])->Void
+    let onFinished:([ID], Int?)->Void
     @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reducedMotion
     @Environment(\.dynamicTypeSize) private var dynamicType
     @State private var controller:DuelController
     @State private var confirmPause=false
     @State private var leaving=false
-    init(store:AppStore,id:ID,onPause:@escaping()->Void,onFinished:@escaping([ID])->Void) {
+    init(store:AppStore,id:ID,onPause:@escaping()->Void,onFinished:@escaping([ID], Int?)->Void) {
         self.store=store; self.id=id; self.onPause=onPause; self.onFinished=onFinished
         _controller=State(initialValue:DuelController(store:store,id:id))
     }
@@ -80,7 +80,7 @@ struct DuelView: View {
                 } label: {
                     Label("Undo",systemImage:"arrow.uturn.backward").labelStyle(.iconOnly).frame(minWidth:44,minHeight:44)
                 }
-                .disabled(controller.busy || (store.list(id)?.currentPhaseDuels.isEmpty ?? true))
+                .disabled(controller.busy || (store.list(id)?.currentPhaseDuels.last.map { $0.mode == .rematch } ?? true))
                 .accessibilityIdentifier("duelUndo")
             }
         }
@@ -97,7 +97,7 @@ struct DuelView: View {
         .task {
             controller.refresh()
         }
-        .onChange(of:controller.finished) { _, value in if value { onFinished(controller.insertedIDs) } }
+        .onChange(of:controller.finished) { _, value in if value { onFinished(controller.insertedIDs, controller.rematchOrigin) } }
     }
     private var duelTips: [CoachTip] {
         guard let list = store.list(id), let ask = controller.pair?.ask else { return [] }

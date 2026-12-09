@@ -6,6 +6,7 @@ struct ItemDetailsView: View {
     let itemID: ID
     let onClose: () -> Void
     let onDraft: () -> Void
+    let onRematch: (RematchOutcome) -> Void
     @Environment(\.locale) private var locale
     @State private var rename = false
     @State private var name = ""
@@ -13,6 +14,7 @@ struct ItemDetailsView: View {
     @State private var confirmExclude = false
     @State private var invalidName = false
     @State private var busy = false
+    @State private var rematch = false
 
     var body: some View {
         RankSheet {
@@ -43,6 +45,9 @@ struct ItemDetailsView: View {
                     opponents("Beat", ids: relations.beat, list: list)
                     opponents("Lost to", ids: relations.lost, list: list)
                     opponents("Too close", ids: relations.tied, list: list)
+                    if position != nil && list.goal == .full && list.visibleOrder.count > 1 {
+                        Button("Run it back") { rematch = true }.buttonStyle(RankButtonStyle()).accessibilityIdentifier("runItBack")
+                    }
                     Button("Rename") { name = item.name; rename = true }.buttonStyle(RankButtonStyle(kind: .secondary))
                     if !item.unranked {
                         Button("Don't know this one") { confirmExclude = true }.buttonStyle(RankButtonStyle(kind: .secondary))
@@ -50,6 +55,11 @@ struct ItemDetailsView: View {
                     Button("Delete item", role: .destructive) { confirmDelete = true }.buttonStyle(RankButtonStyle(kind: .ghost))
                     Button("Done", action: onClose).buttonStyle(RankButtonStyle(kind: .secondary))
                 }.disabled(busy)
+                    .sheet(isPresented: $rematch) {
+                        RematchView(store: store, listID: listID, itemID: itemID) { outcome in
+                            rematch = false; onClose(); onRematch(outcome)
+                        }
+                    }
                     .alert("Rename", isPresented: $rename) {
                         TextField("Item name", text: $name)
                         Button("Save") {

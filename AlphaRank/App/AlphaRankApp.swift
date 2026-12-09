@@ -9,6 +9,7 @@ struct AlphaRankApp: App {
     @State private var path: [Route] = []
     @State private var noticeIDs:[ID]=[]
     @State private var noticeListID:ID?
+    @State private var noticeRematchOrigin: Int?
     var body: some Scene {
         WindowGroup {
             @Bindable var store = store
@@ -56,9 +57,9 @@ struct AlphaRankApp: App {
                             case .start(let id):
                                 PreDuelView(store:store,id:id,onDuel:{ path.append(.duel(id)) }, onEdit: { path.append(.edit(id)) }, onRestart: { path = [] })
                             case .duel(let id):
-                                DuelView(store:store,id:id,onPause:{ path=[] },onFinished:{ inserted in
+                                DuelView(store:store,id:id,onPause:{ path=[] },onFinished:{ inserted, origin in
                                     if let list = store.list(id), list.status == .done {
-                                        noticeIDs = inserted; noticeListID = id
+                                        noticeIDs = inserted; noticeListID = id; noticeRematchOrigin = origin
                                         Task {
                                             if inserted.isEmpty, list.goal == .full, !list.revealSeen, await store.markRevealSeen(id) {
                                                 path = [.reveal(id)]
@@ -69,8 +70,8 @@ struct AlphaRankApp: App {
                             case .reveal(let id):
                                 RevealView(store: store, id: id, onRanking: { path = [.ranking(id)] }, onShare: { path = [.ranking(id), .share(id)] })
                             case .ranking(let id):
-                                RankingView(store:store,id:id,noticeIDs:noticeListID==id ? noticeIDs:[],
-                                    onDismissNotice:{ noticeIDs=[];noticeListID=nil },
+                                RankingView(store:store,id:id,noticeIDs:noticeListID==id ? noticeIDs:[], rematchOrigin: noticeListID == id ? noticeRematchOrigin : nil,
+                                    onDismissNotice:{ noticeIDs=[];noticeListID=nil;noticeRematchOrigin=nil },
                                     onStartInsertion:{ path=[.duel(id)] }, onEdit: { path.append(.edit(id)) }, onRestart: { path = [] }, onReplay: { path = [.reveal(id)] }, onShare: { path.append(.share(id)) }, onStats: { path.append(.stats(id)) },
                                     onRerank: { path = [.start($0)] }, onDuplicate: { path = [.edit($0)] })
                             case .share: SharePreview()

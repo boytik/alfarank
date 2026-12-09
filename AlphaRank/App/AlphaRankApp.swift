@@ -4,6 +4,7 @@ import SwiftUI
 struct AlphaRankApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @State private var store = AppStore()
+    @FocusState private var nameFocused: Bool
     @State private var selection = 0
     @State private var path: [Route] = []
     var body: some Scene {
@@ -23,6 +24,7 @@ struct AlphaRankApp: App {
                         VStack(alignment: .leading, spacing: Spacing.sp4) {
                             Text("Profile").rankFont(.h1)
                             TextField("Name", text: $store.name).textFieldStyle(.roundedBorder)
+                                .focused($nameFocused).submitLabel(.done).onSubmit { nameFocused = false }
                                 .frame(minHeight: 44)
                         }.padding(Spacing.sp4).frame(maxWidth: 520)
                     }.background(ArenaBackground()).navigationTitle("Profile")
@@ -31,13 +33,20 @@ struct AlphaRankApp: App {
                     ScrollView {
                         VStack(alignment: .leading, spacing: Spacing.sp4) {
                             Text("Theme").rankFont(.h2)
-                            Picker("Theme", selection: $store.theme) {
-                                ForEach(Theme.allCases, id: \.self) { Text($0.title).tag($0) }
-                            }.pickerStyle(.inline)
-                            Picker("Language", selection: $store.language) {
-                                Text("English").tag(Language.en)
-                                Text("Russian").tag(Language.ru)
-                            }.pickerStyle(.inline)
+                            RankCard {
+                                VStack(spacing: Spacing.sp2) {
+                                    ForEach(Theme.allCases, id: \.self) { theme in
+                                        choice(theme.title, selected: store.theme == theme) { store.theme = theme }
+                                    }
+                                }
+                            }
+                            Text("Language").rankFont(.h2)
+                            RankCard {
+                                VStack(spacing: Spacing.sp2) {
+                                    choice("English", selected: store.language == .en) { store.language = .en }
+                                    choice("Russian", selected: store.language == .ru) { store.language = .ru }
+                                }
+                            }
                         }.padding(Spacing.sp4).frame(maxWidth: 520)
                     }.background(ArenaBackground()).navigationTitle("Settings")
                 }.tabItem { Label("Settings", systemImage: "gearshape") }.tag(2)
@@ -61,6 +70,18 @@ struct AlphaRankApp: App {
                 }
             }
         }
+    }
+    private func choice(_ title: LocalizedStringKey, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack {
+                Text(title).rankFont(.body)
+                Spacer()
+                if selected { Image(systemName: "checkmark").accessibilityHidden(true) }
+            }.frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Palette.ink)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
     private func page(_ title: LocalizedStringKey, routes: [Route]) -> some View {
         ScrollView {

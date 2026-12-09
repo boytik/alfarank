@@ -4,6 +4,7 @@ struct PreDuelView: View {
     let store: AppStore
     let id: ID
     let onDuel: () -> Void
+    let onEdit: () -> Void
     @Environment(\.locale) private var locale
     @State private var confirmRestart=false
     @State private var busy=false
@@ -52,6 +53,13 @@ struct PreDuelView: View {
             .background(ArenaBackground())
             .navigationTitle("Before duels")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                if list.status == .ranking {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(action: onEdit) { Label("Edit list", systemImage: "pencil").labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44) }
+                    }
+                }
+            }
             .safeAreaInset(edge:.bottom) {
                 VStack(spacing:Spacing.sp2) {
                     if list.status == .ranking {

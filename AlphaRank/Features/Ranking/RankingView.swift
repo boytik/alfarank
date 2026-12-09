@@ -6,6 +6,7 @@ struct RankingView:View {
     let noticeIDs:[ID]
     let onDismissNotice:()->Void
     let onStartInsertion:()->Void
+    let onEdit:()->Void
     @Environment(\.locale) private var locale
     @State private var moving=false
     @State private var busy=false
@@ -63,6 +64,11 @@ struct RankingView:View {
             .navigationTitle("Ranking").navigationBarTitleDisplayMode(.inline)
             .environment(\.editMode,.constant(moving ? .active : .inactive))
             .toolbar {
+                ToolbarItem(placement:.topBarTrailing) {
+                    Button(action: onEdit) {
+                        Label("Edit list", systemImage: "pencil").labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
+                    }
+                }
                 ToolbarItem(placement:.topBarTrailing) {
                     Button { moving.toggle() } label:{ Text(moving ? "Done" : "Reorder").frame(minHeight:44) }
                         .disabled(busy || order.count<2)

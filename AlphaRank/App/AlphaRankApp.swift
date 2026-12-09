@@ -33,7 +33,7 @@ struct AlphaRankApp: App {
                         case .done: path.append(.ranking(list.id))
                         case .archived: break
                         }
-                    }, onRerank: { path.append(.start($0)) })
+                    }, onRerank: { path.append(.start($0)) }, onEdit: { path.append(.edit($0)) })
                         .navigationDestination(for: Route.self) { route in
                             switch route {
                             case .newList:
@@ -41,11 +41,16 @@ struct AlphaRankApp: App {
                             case .edit(let id):
                                 if let list=store.list(id),list.status == .draft {
                                     ListEditorView(store:store,list:list,onStart:{ path.append(.start($0)) },onBack:{ if !path.isEmpty { path.removeLast() } })
+                                } else if let list = store.list(id), list.status == .done || list.status == .ranking {
+                                    RankedListEditorView(store: store, list: list, onSaved: {
+                                        if store.list(id)?.status == .draft { path = [.edit(id)] }
+                                        else if !path.isEmpty { path.removeLast() }
+                                    })
                                 } else { page(route.title,routes:[]) }
                             case .templates:
                                 TemplatesView(store:store,onUse:{ path.append(.edit($0)) })
                             case .start(let id):
-                                PreDuelView(store:store,id:id,onDuel:{ path.append(.duel(id)) })
+                                PreDuelView(store:store,id:id,onDuel:{ path.append(.duel(id)) }, onEdit: { path.append(.edit(id)) })
                             case .duel(let id):
                                 DuelView(store:store,id:id,onPause:{ path=[] },onFinished:{ inserted in
                                     if store.list(id)?.status == .done {
@@ -55,7 +60,7 @@ struct AlphaRankApp: App {
                             case .ranking(let id):
                                 RankingView(store:store,id:id,noticeIDs:noticeListID==id ? noticeIDs:[],
                                     onDismissNotice:{ noticeIDs=[];noticeListID=nil },
-                                    onStartInsertion:{ path=[.duel(id)] })
+                                    onStartInsertion:{ path=[.duel(id)] }, onEdit: { path.append(.edit(id)) })
                             case .share: SharePreview()
                             default: page(route.title,routes:route.next)
                             }

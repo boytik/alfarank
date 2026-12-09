@@ -7,6 +7,7 @@ struct HomeView:View {
     let onSurprise:()->Void
     let onOpen:(RankList)->Void
     let onRerank:(ID)->Void
+    let onEdit:(ID)->Void
     @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var dynamicType
     @State private var deleteTarget:RankList?
@@ -155,6 +156,9 @@ struct HomeView:View {
                     Menu {
                         Button(list.pinned ? "Unpin" : "Pin", systemImage: list.pinned ? "pin.slash" : "pin") {
                             Task { _ = await store.togglePin(list.id) }
+                        }
+                        if list.status != .archived {
+                            Button("Edit list", systemImage: "pencil") { onEdit(list.id) }
                         }
                         Button("Duplicate", systemImage: "plus.square.on.square") { duplicate(list, rerank: false) }
                         Button("Re-rank", systemImage: "arrow.clockwise") { duplicate(list, rerank: true) }

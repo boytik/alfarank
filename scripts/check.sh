@@ -10,4 +10,4 @@ fi
 xcodebuild -project AlphaRank.xcodeproj -scheme AlphaRank -destination "$DESTINATION" -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO build
 
 rm -rf DerivedData/AlphaRank.xcresult
-xcodebuild -project AlphaRank.xcodeproj -scheme AlphaRank -destination "$DESTINATION" -derivedDataPath DerivedData -parallel-testing-enabled NO -resultBundlePath DerivedData/AlphaRank.xcresult CODE_SIGNING_ALLOWED=NO test
+xcodebuild -project AlphaRank.xcodeproj -scheme AlphaRank -destination "$DESTINATION" -derivedDataPath DerivedData -parallel-testing-enabled NO -enableCodeCoverage YES -resultBundlePath DerivedData/AlphaRank.xcresult CODE_SIGNING_ALLOWED=NO SWIFT_OPTIMIZATION_LEVEL=-O test

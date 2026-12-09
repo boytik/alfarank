@@ -1,0 +1,859 @@
+[
+  {
+    "name": "full uneven",
+    "snapshot": {
+      "goal": "full",
+      "phase": "rank",
+      "seedOrder": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "order": [],
+      "pending": [],
+      "above": null,
+      "duels": []
+    },
+    "steps": [
+      {
+        "ask": {
+          "aId": "B",
+          "bId": "C",
+          "kind": "rank",
+          "round": 1,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "C"
+      },
+      {
+        "ask": {
+          "aId": "D",
+          "bId": "E",
+          "kind": "rank",
+          "round": 1,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "E"
+      },
+      {
+        "ask": {
+          "aId": "F",
+          "bId": "G",
+          "kind": "rank",
+          "round": 1,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "G"
+      },
+      {
+        "ask": {
+          "aId": "A",
+          "bId": "C",
+          "kind": "rank",
+          "round": 2,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "C"
+      },
+      {
+        "ask": {
+          "aId": "A",
+          "bId": "B",
+          "kind": "rank",
+          "round": 2,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "A"
+      },
+      {
+        "ask": {
+          "aId": "E",
+          "bId": "G",
+          "kind": "rank",
+          "round": 2,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "G"
+      },
+      {
+        "ask": {
+          "aId": "E",
+          "bId": "F",
+          "kind": "rank",
+          "round": 2,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "E"
+      },
+      {
+        "ask": {
+          "aId": "D",
+          "bId": "F",
+          "kind": "rank",
+          "round": 2,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "D"
+      },
+      {
+        "ask": {
+          "aId": "C",
+          "bId": "G",
+          "kind": "rank",
+          "round": 3,
+          "totalRounds": 3,
+          "decidesAlpha": true,
+          "allowTie": false
+        },
+        "winnerId": "G"
+      },
+      {
+        "ask": {
+          "aId": "C",
+          "bId": "E",
+          "kind": "rank",
+          "round": 3,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "C"
+      },
+      {
+        "ask": {
+          "aId": "A",
+          "bId": "E",
+          "kind": "rank",
+          "round": 3,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "A"
+      },
+      {
+        "ask": {
+          "aId": "B",
+          "bId": "E",
+          "kind": "rank",
+          "round": 3,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "E"
+      },
+      {
+        "ask": {
+          "aId": "B",
+          "bId": "D",
+          "kind": "rank",
+          "round": 3,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "D"
+      },
+      {
+        "ask": {
+          "aId": "B",
+          "bId": "F",
+          "kind": "rank",
+          "round": 3,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "B"
+      }
+    ],
+    "result": {
+      "order": [
+        "G",
+        "C",
+        "A",
+        "E",
+        "D",
+        "B",
+        "F"
+      ]
+    }
+  },
+  {
+    "name": "top1 uneven",
+    "snapshot": {
+      "goal": "top1",
+      "phase": "rank",
+      "seedOrder": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "order": [],
+      "pending": [],
+      "above": null,
+      "duels": []
+    },
+    "steps": [
+      {
+        "ask": {
+          "aId": "B",
+          "bId": "C",
+          "kind": "bracket",
+          "round": 1,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": false
+        },
+        "winnerId": "C"
+      },
+      {
+        "ask": {
+          "aId": "D",
+          "bId": "E",
+          "kind": "bracket",
+          "round": 1,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": false
+        },
+        "winnerId": "E"
+      },
+      {
+        "ask": {
+          "aId": "F",
+          "bId": "G",
+          "kind": "bracket",
+          "round": 1,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": false
+        },
+        "winnerId": "G"
+      },
+      {
+        "ask": {
+          "aId": "A",
+          "bId": "C",
+          "kind": "bracket",
+          "round": 2,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": false
+        },
+        "winnerId": "C"
+      },
+      {
+        "ask": {
+          "aId": "E",
+          "bId": "G",
+          "kind": "bracket",
+          "round": 2,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": false
+        },
+        "winnerId": "G"
+      },
+      {
+        "ask": {
+          "aId": "C",
+          "bId": "G",
+          "kind": "bracket",
+          "round": 3,
+          "totalRounds": 3,
+          "decidesAlpha": true,
+          "allowTie": false
+        },
+        "winnerId": "G"
+      }
+    ],
+    "result": {
+      "order": [
+        "G"
+      ],
+      "champion": "G",
+      "podium": [
+        "G"
+      ]
+    }
+  },
+  {
+    "name": "podium uneven",
+    "snapshot": {
+      "goal": "podium",
+      "phase": "rank",
+      "seedOrder": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "order": [],
+      "pending": [],
+      "above": null,
+      "duels": []
+    },
+    "steps": [
+      {
+        "ask": {
+          "aId": "B",
+          "bId": "C",
+          "kind": "bracket",
+          "round": 1,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": false
+        },
+        "winnerId": "C"
+      },
+      {
+        "ask": {
+          "aId": "D",
+          "bId": "E",
+          "kind": "bracket",
+          "round": 1,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": false
+        },
+        "winnerId": "E"
+      },
+      {
+        "ask": {
+          "aId": "F",
+          "bId": "G",
+          "kind": "bracket",
+          "round": 1,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": false
+        },
+        "winnerId": "G"
+      },
+      {
+        "ask": {
+          "aId": "A",
+          "bId": "C",
+          "kind": "bracket",
+          "round": 2,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": false
+        },
+        "winnerId": "C"
+      },
+      {
+        "ask": {
+          "aId": "E",
+          "bId": "G",
+          "kind": "bracket",
+          "round": 2,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": false
+        },
+        "winnerId": "G"
+      },
+      {
+        "ask": {
+          "aId": "C",
+          "bId": "G",
+          "kind": "bracket",
+          "round": 3,
+          "totalRounds": 3,
+          "decidesAlpha": true,
+          "allowTie": false
+        },
+        "winnerId": "G"
+      },
+      {
+        "ask": {
+          "aId": "E",
+          "bId": "C",
+          "kind": "bracket",
+          "round": 1,
+          "totalRounds": 2,
+          "decidesAlpha": false,
+          "allowTie": false
+        },
+        "winnerId": "C"
+      },
+      {
+        "ask": {
+          "aId": "F",
+          "bId": "C",
+          "kind": "bracket",
+          "round": 2,
+          "totalRounds": 2,
+          "decidesAlpha": true,
+          "allowTie": false
+        },
+        "winnerId": "C"
+      },
+      {
+        "ask": {
+          "aId": "F",
+          "bId": "E",
+          "kind": "bracket",
+          "round": 1,
+          "totalRounds": 2,
+          "decidesAlpha": false,
+          "allowTie": false
+        },
+        "winnerId": "E"
+      },
+      {
+        "ask": {
+          "aId": "B",
+          "bId": "A",
+          "kind": "bracket",
+          "round": 1,
+          "totalRounds": 2,
+          "decidesAlpha": false,
+          "allowTie": false
+        },
+        "winnerId": "A"
+      },
+      {
+        "ask": {
+          "aId": "E",
+          "bId": "A",
+          "kind": "bracket",
+          "round": 2,
+          "totalRounds": 2,
+          "decidesAlpha": true,
+          "allowTie": false
+        },
+        "winnerId": "A"
+      }
+    ],
+    "result": {
+      "order": [
+        "G",
+        "C",
+        "A"
+      ],
+      "champion": "G",
+      "podium": [
+        "G",
+        "C",
+        "A"
+      ]
+    }
+  },
+  {
+    "name": "ties",
+    "snapshot": {
+      "goal": "full",
+      "phase": "rank",
+      "seedOrder": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "order": [],
+      "pending": [],
+      "above": null,
+      "duels": []
+    },
+    "steps": [
+      {
+        "ask": {
+          "aId": "B",
+          "bId": "C",
+          "kind": "rank",
+          "round": 1,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "C"
+      },
+      {
+        "ask": {
+          "aId": "D",
+          "bId": "E",
+          "kind": "rank",
+          "round": 1,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "E"
+      },
+      {
+        "ask": {
+          "aId": "F",
+          "bId": "G",
+          "kind": "rank",
+          "round": 1,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "G"
+      },
+      {
+        "ask": {
+          "aId": "A",
+          "bId": "C",
+          "kind": "rank",
+          "round": 2,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "C"
+      },
+      {
+        "ask": {
+          "aId": "A",
+          "bId": "B",
+          "kind": "rank",
+          "round": 2,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": null
+      },
+      {
+        "ask": {
+          "aId": "E",
+          "bId": "G",
+          "kind": "rank",
+          "round": 2,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "G"
+      },
+      {
+        "ask": {
+          "aId": "E",
+          "bId": "F",
+          "kind": "rank",
+          "round": 2,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "E"
+      },
+      {
+        "ask": {
+          "aId": "D",
+          "bId": "F",
+          "kind": "rank",
+          "round": 2,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "D"
+      },
+      {
+        "ask": {
+          "aId": "C",
+          "bId": "G",
+          "kind": "rank",
+          "round": 3,
+          "totalRounds": 3,
+          "decidesAlpha": true,
+          "allowTie": false
+        },
+        "winnerId": "G"
+      },
+      {
+        "ask": {
+          "aId": "C",
+          "bId": "E",
+          "kind": "rank",
+          "round": 3,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "C"
+      },
+      {
+        "ask": {
+          "aId": "A",
+          "bId": "E",
+          "kind": "rank",
+          "round": 3,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "A"
+      },
+      {
+        "ask": {
+          "aId": "B",
+          "bId": "E",
+          "kind": "rank",
+          "round": 3,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "E"
+      },
+      {
+        "ask": {
+          "aId": "B",
+          "bId": "D",
+          "kind": "rank",
+          "round": 3,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "D"
+      },
+      {
+        "ask": {
+          "aId": "B",
+          "bId": "F",
+          "kind": "rank",
+          "round": 3,
+          "totalRounds": 3,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "B"
+      }
+    ],
+    "result": {
+      "order": [
+        "G",
+        "C",
+        "A",
+        "E",
+        "D",
+        "B",
+        "F"
+      ]
+    }
+  },
+  {
+    "name": "insert multiple",
+    "snapshot": {
+      "goal": "full",
+      "phase": "insert",
+      "seedOrder": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "order": [
+        "G",
+        "C",
+        "A",
+        "E",
+        "D",
+        "B",
+        "F"
+      ],
+      "pending": [
+        "X",
+        "Y"
+      ],
+      "above": null,
+      "duels": []
+    },
+    "steps": [
+      {
+        "ask": {
+          "aId": "X",
+          "bId": "E",
+          "kind": "insert",
+          "round": 0,
+          "totalRounds": 0,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "X"
+      },
+      {
+        "ask": {
+          "aId": "X",
+          "bId": "C",
+          "kind": "insert",
+          "round": 0,
+          "totalRounds": 0,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "X"
+      },
+      {
+        "ask": {
+          "aId": "X",
+          "bId": "G",
+          "kind": "insert",
+          "round": 0,
+          "totalRounds": 0,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "G"
+      },
+      {
+        "ask": {
+          "aId": "Y",
+          "bId": "E",
+          "kind": "insert",
+          "round": 0,
+          "totalRounds": 0,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "E"
+      },
+      {
+        "ask": {
+          "aId": "Y",
+          "bId": "B",
+          "kind": "insert",
+          "round": 0,
+          "totalRounds": 0,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "B"
+      },
+      {
+        "ask": {
+          "aId": "Y",
+          "bId": "F",
+          "kind": "insert",
+          "round": 0,
+          "totalRounds": 0,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "Y"
+      }
+    ],
+    "result": {
+      "order": [
+        "G",
+        "X",
+        "C",
+        "A",
+        "E",
+        "D",
+        "B",
+        "Y",
+        "F"
+      ]
+    }
+  },
+  {
+    "name": "rematch",
+    "snapshot": {
+      "goal": "full",
+      "phase": "insert",
+      "seedOrder": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "order": [
+        "G",
+        "C",
+        "A",
+        "E",
+        "D",
+        "B"
+      ],
+      "pending": [
+        "F"
+      ],
+      "above": "A",
+      "duels": [
+        {
+          "id": "m",
+          "aId": "F",
+          "bId": "A",
+          "winnerId": "F",
+          "decisionMs": 100,
+          "createdAt": 0,
+          "mode": "classic",
+          "kind": "insert",
+          "round": 0,
+          "voided": false
+        }
+      ]
+    },
+    "steps": [
+      {
+        "ask": {
+          "aId": "F",
+          "bId": "C",
+          "kind": "insert",
+          "round": 0,
+          "totalRounds": 0,
+          "decidesAlpha": false,
+          "allowTie": true
+        },
+        "winnerId": "C"
+      }
+    ],
+    "result": {
+      "order": [
+        "G",
+        "C",
+        "F",
+        "A",
+        "E",
+        "D",
+        "B"
+      ]
+    }
+  }
+]

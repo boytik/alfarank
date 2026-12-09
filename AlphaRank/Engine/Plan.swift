@@ -13,6 +13,12 @@ func maxDuels(_ n: Int) -> Int {
     let k = totalRounds(n)
     return n * k - (1 << k) + 1
 }
+/// Conservative upper bound from the sizes of the three knockout pools.
+/// k-1 silver comparisons and at most 2k-3 bronze comparisons after n-1.
+func podiumMaxDuels(_ n: Int) -> Int {
+    guard n > 2 else { return max(0, n - 1) }
+    return n + 3 * totalRounds(n) - 5
+}
 func minDuels(_ n: Int) -> Int {
     guard n >= 2 else { return 0 }
     return minDuels(n / 2) + minDuels(n - n / 2) + n / 2

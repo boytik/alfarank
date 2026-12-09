@@ -25,7 +25,7 @@ extension AppStore {
         return await commit(candidate)
     }
     func makeTemplateDraft(_ template: RankTemplate) -> RankList {
-        var list = RankList(title: template.title, emoji: template.emoji, category: template.category, source: .template)
+        var list = RankList(title: template.title, emoji: template.emoji, category: template.category, accent: data.settings.accent, source: .template)
         list.items = template.items.enumerated().map { index, item in Item(name: item.name, emoji: item.emoji, seed: index + 1) }
         return list
     }

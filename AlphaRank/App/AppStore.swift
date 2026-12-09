@@ -49,6 +49,53 @@ final class AppStore {
         get { data.profile.name ?? "" }
         set { guard !mutationBusy else { return }; data.profile.name = newValue.isEmpty ? nil : newValue; scheduleSave() }
     }
+    var accent: AccentId {
+        get { data.settings.accent }
+        set { guard !mutationBusy else { return }; data.settings.accent = newValue; scheduleSave() }
+    }
+    var blitzSeconds: Int {
+        get { data.settings.blitzSeconds }
+        set { guard !mutationBusy, [2,3,5].contains(newValue) else { return }; data.settings.blitzSeconds = newValue; scheduleSave() }
+    }
+    func togglePreferredCategory(_ category: CategoryId) {
+        guard !mutationBusy else { return }
+        if data.profile.preferredCategories.contains(category) { data.profile.preferredCategories.removeAll { $0 == category } }
+        else { data.profile.preferredCategories.append(category) }
+        scheduleSave()
+    }
+    func exportBackup(includePhotos: Bool) async throws -> Data {
+        try await repository.makeBackup(data: data, includePhotos: includePhotos)
+    }
+    func readBackup(_ url: URL) async throws -> BackupEnvelope { try await repository.readBackup(url) }
+    func storageBytes() async -> Int64 { await repository.storageBytes() }
+    func restoreBackup(_ backup: BackupEnvelope) async -> Bool {
+        guard loaded, !mutationBusy else { return false }
+        mutationBusy = true; pendingSave?.cancel(); pendingSave = nil
+        defer { mutationBusy = false }
+        do {
+            data = try await repository.restoreBackup(backup)
+            deletionTask?.cancel(); pendingDeletion = nil; achievementQueue = []
+            rawDataURL = repository.dataURL; saveFailed = false; mutationFailed = false; storageFull = false
+            return true
+        } catch { storageFull = Self.isStorageFull(error); mutationFailed = true; return false }
+    }
+    func deleteAllData(confirmation: String) async -> Bool {
+        guard confirmation == "DELETE", loaded, !mutationBusy else { return false }
+        mutationBusy = true; pendingSave?.cancel(); pendingSave = nil
+        defer { mutationBusy = false }
+        do {
+            try await repository.eraseAll()
+            data = AppData(); recoveryFiles = []; achievementQueue = []; pendingDeletion = nil
+            deletionTask?.cancel(); rawDataURL = repository.dataURL
+            saveFailed = false; mutationFailed = false; storageFull = false
+            return true
+        } catch {
+            // A write failure leaves the old data; if the empty snapshot was
+            // already committed, update the UI to match the durable snapshot.
+            if let persisted = try? await repository.load() { data = persisted }
+            mutationFailed = true; storageFull = Self.isStorageFull(error); return false
+        }
+    }
     func load() async {
         guard !loaded else { return }
         do {

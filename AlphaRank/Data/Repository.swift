@@ -54,5 +54,66 @@ actor DataRepository {
         try save(candidate)
         return candidate
     }
+    func makeBackup(data: AppData, includePhotos: Bool) async throws -> Data {
+        var pictures: [String: Data]? = includePhotos ? [:] : nil
+        if includePhotos {
+            let keys = Set(data.lists.flatMap { $0.items.compactMap(\.photo) })
+            for key in keys { if let bytes = try await photos.get(key) { pictures?[key] = bytes } }
+        }
+        return try JSONEncoder().encode(BackupEnvelope(data: data, exportedAt: Int64(Date().timeIntervalSince1970 * 1000), photos: pictures))
+    }
+    func readBackup(_ url: URL) throws -> BackupEnvelope {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+        guard size <= 256 * 1024 * 1024 else { throw RepositoryError.invalidSchema }
+        return try BackupEnvelope.decode(Data(contentsOf: url, options: .mappedIfSafe))
+    }
+    func restoreBackup(_ backup: BackupEnvelope) async throws -> AppData {
+        try backup.validate()
+        var candidate = backup.appData
+        candidate.onboarding = OnboardingState(step: 5, done: true)
+        var mapping: [String: String] = [:]
+        var created: [String] = []
+        do {
+            for (key, bytes) in backup.photos ?? [:] {
+                let restored = try await photos.restorePhoto(bytes, preferredKey: key)
+                mapping[key] = restored.key
+                if restored.created { created.append(restored.key) }
+            }
+            for listIndex in candidate.lists.indices {
+                for itemIndex in candidate.lists[listIndex].items.indices {
+                    let key = candidate.lists[listIndex].items[itemIndex].photo
+                    candidate.lists[listIndex].items[itemIndex].photo = key.flatMap { mapping[$0] }
+                }
+            }
+            try save(candidate)
+        } catch {
+            for key in created { try? await photos.remove(key) }
+            throw error
+        }
+        // Only collect old files after the new snapshot is durable.
+        if (try? recoveryFiles().isEmpty) == true, let keys = try? await photos.list() {
+            let used = Set(mapping.values)
+            for key in keys where !used.contains(key) { try? await photos.remove(key) }
+        }
+        return candidate
+    }
+    func storageBytes() -> Int64 {
+        guard let iterator = FileManager.default.enumerator(at: root, includingPropertiesForKeys: [.fileSizeKey, .isRegularFileKey]) else { return 0 }
+        var total: Int64 = 0
+        for case let url as URL in iterator {
+            if let values = try? url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey]), values.isRegularFile == true {
+                total += Int64(values.fileSize ?? 0)
+            }
+        }
+        return total
+    }
+    func eraseAll() async throws {
+        // Never remove referenced files unless the empty snapshot has saved.
+        try save(AppData())
+        for key in try await photos.list() { try await photos.remove(key) }
+        if FileManager.default.fileExists(atPath: recoveryDirectory.path) { try FileManager.default.removeItem(at: recoveryDirectory) }
+    }
     func reset() throws { try save(AppData()) }
 }

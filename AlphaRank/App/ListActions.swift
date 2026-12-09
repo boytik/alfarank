@@ -37,7 +37,7 @@ extension AppStore {
     }
     func createDraft(untitled: String = "Untitled list") async -> ID? {
         var candidate = data
-        let list = RankList(title: untitled, emoji: "✨", category: .other, source: .blank)
+        let list = RankList(title: untitled, emoji: "✨", category: .other, accent: data.settings.accent, source: .blank)
         candidate.lists.append(list)
         return await commit(candidate) ? list.id : nil
     }

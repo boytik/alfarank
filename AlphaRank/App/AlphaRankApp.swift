@@ -85,47 +85,7 @@ struct AlphaRankApp: App {
                     ProfileView(store: store)
                 }.tabItem { Label("Profile", systemImage: "person.crop.circle") }.tag(1)
                 NavigationStack {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: Spacing.sp4) {
-                            RecoveryBanner(store: store)
-                            ForEach(store.recoveryFiles, id: \.self) { url in
-                                ShareLink(item: url) {
-                                    VStack(alignment: .leading) {
-                                        Label("Export recovered data", systemImage: "square.and.arrow.up")
-                                        Text(verbatim: url.lastPathComponent).rankFont(.micro)
-                                    }
-                                }.buttonStyle(RankButtonStyle(kind: .secondary))
-                            }
-                            Text("Theme").rankFont(.h2)
-                            RankCard {
-                                VStack(spacing: Spacing.sp2) {
-                                    ForEach(Theme.allCases, id: \.self) { theme in
-                                        choice(theme.title, selected: store.theme == theme) { store.theme = theme }
-                                    }
-                                }
-                            }
-                            if store.storageFull, let url = store.rawDataURL {
-                                ShareLink(item: url) { Label("Export data", systemImage: "square.and.arrow.up") }
-                                    .buttonStyle(RankButtonStyle(kind: .secondary))
-                            }
-                            Text("Feedback").rankFont(.h2)
-                            RankCard {
-                                VStack(spacing: Spacing.sp2) {
-                                    Toggle("Sound", isOn: $store.sound).frame(minHeight: 44)
-                                    Toggle("Haptics", isOn: $store.haptics).frame(minHeight: 44)
-                                }
-                            }
-                            Button("Reset tips") { Task { _ = await store.resetTips() } }.buttonStyle(RankButtonStyle(kind: .secondary))
-                            Button("Repeat onboarding") { Task { _ = await store.repeatOnboarding() } }.buttonStyle(RankButtonStyle(kind: .secondary))
-                            Text("Language").rankFont(.h2)
-                            RankCard {
-                                VStack(spacing: Spacing.sp2) {
-                                    choice("English", selected: store.language == .en) { store.language = .en }
-                                    choice("Russian", selected: store.language == .ru) { store.language = .ru }
-                                }
-                            }
-                        }.padding(Spacing.sp4).frame(maxWidth: 520)
-                    }.background(ArenaBackground()).navigationTitle("Settings")
+                    SettingsView(store: store, onReplace: { selection = 0; path = [] })
                 }.tabItem { Label("Settings", systemImage: "gearshape") }.tag(2)
             }
             .overlay(alignment: .top) { AchievementNotification(store: store) }
@@ -153,18 +113,6 @@ struct AlphaRankApp: App {
                 }
             }
         }
-    }
-    private func choice(_ title: LocalizedStringKey, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack {
-                Text(title).rankFont(.body)
-                Spacer()
-                if selected { Image(systemName: "checkmark").accessibilityHidden(true) }
-            }.frame(minHeight: 44).contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(Palette.ink)
-        .accessibilityAddTraits(selected ? .isSelected : [])
     }
     private func page(_ title: LocalizedStringKey, routes: [Route]) -> some View {
         ScrollView {

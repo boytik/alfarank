@@ -39,6 +39,25 @@ actor PhotoStore {
             .filter { $0.pathExtension == "jpg" && UUID(uuidString: $0.deletingPathExtension().lastPathComponent) != nil }
             .map { $0.deletingPathExtension().lastPathComponent }.sorted()
     }
+    static func isValidBackupPhoto(_ bytes: Data) -> Bool {
+        guard bytes.count <= 2 * 1024 * 1024, let source = CGImageSourceCreateWithData(bytes as CFData, nil),
+              CGImageSourceGetType(source) == UTType.jpeg.identifier as CFString,
+              let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return false }
+        return image.width == 512 && image.height == 512
+    }
+    func restorePhoto(_ bytes: Data, preferredKey: String) throws -> (key: String, created: Bool) {
+        guard Self.isValidBackupPhoto(bytes) else { throw PhotoStoreError.invalidImage }
+        if let existing = try get(preferredKey) {
+            if existing == bytes { return (preferredKey, false) }
+        }
+        let key = try get(preferredKey) == nil ? preferredKey : UUID().uuidString
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        var folder = directory
+        var values = URLResourceValues(); values.isExcludedFromBackup = true
+        try folder.setResourceValues(values)
+        try bytes.write(to: path(for: key), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        return (key, true)
+    }
     static func resizePhoto(_ bytes: Data) throws -> Data {
         guard let source = CGImageSourceCreateWithData(bytes as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
               let thumb = CGImageSourceCreateThumbnailAtIndex(source, 0, [

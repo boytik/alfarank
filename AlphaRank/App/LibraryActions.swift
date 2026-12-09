@@ -43,3 +43,71 @@ extension AppStore {
         return await commit(candidate)
     }
 }
+
+extension AppStore {
+    func duplicateList(_ id: ID, title: String) async -> ID? {
+        guard let original = list(id) else { return nil }
+        var copy = RankList(title: String(title.prefix(60)), emoji: original.emoji, category: original.category, accent: original.accent, source: original.source)
+        copy.items = original.items.enumerated().map { index, item in
+            Item(name: item.name, emoji: item.emoji, photo: item.photo, seed: index + 1)
+        }
+        var candidate = data
+        candidate.lists.append(copy)
+        return await commit(candidate) ? copy.id : nil
+    }
+
+    func archiveList(_ id: ID, archived: Bool) async -> Bool {
+        guard let index = data.lists.firstIndex(where: { $0.id == id }) else { return false }
+        var candidate = data
+        var list = candidate.lists[index]
+        if archived {
+            guard list.status != .archived else { return false }
+            list.status = .archived
+        } else {
+            guard list.status == .archived else { return false }
+            list.status = list.phase != nil ? .ranking : list.order.isEmpty ? .draft : .done
+        }
+        candidate.lists[index] = list
+        return await commit(candidate)
+    }
+
+    func deleteForUndo(_ id: ID) async -> Bool {
+        guard let removed = list(id) else { return false }
+        var candidate = data
+        candidate.lists.removeAll { $0.id == id }
+        guard await commit(candidate) else { return false }
+        let previous = pendingDeletion
+        deletionTask?.cancel()
+        pendingDeletion = removed
+        if let previous {
+            for key in previous.items.compactMap(\.photo) { await discardPhotoIfUnreferenced(key) }
+        }
+        deletionTask = Task { [weak self] in
+            do { try await Task.sleep(for: .seconds(5)) } catch { return }
+            await self?.expireDeletion(id)
+        }
+        return true
+    }
+    func restoreDeletion() async -> Bool {
+        guard let removed = pendingDeletion else { return false }
+        deletionTask?.cancel()
+        var candidate = data
+        candidate.lists.append(removed)
+        guard await commit(candidate) else {
+            deletionTask = Task { [weak self] in
+                do { try await Task.sleep(for: .seconds(5)) } catch { return }
+                await self?.expireDeletion(removed.id)
+            }
+            return false
+        }
+        pendingDeletion = nil
+        return true
+    }
+    func expireDeletion(_ id: ID) async {
+        guard let removed = pendingDeletion, removed.id == id else { return }
+        pendingDeletion = nil
+        deletionTask?.cancel()
+        deletionTask = nil
+        for key in removed.items.compactMap(\.photo) { await discardPhotoIfUnreferenced(key) }
+    }
+}

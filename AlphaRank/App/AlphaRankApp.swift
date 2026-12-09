@@ -33,7 +33,7 @@ struct AlphaRankApp: App {
                         case .done: path.append(.ranking(list.id))
                         case .archived: break
                         }
-                    })
+                    }, onRerank: { path.append(.start($0)) })
                         .navigationDestination(for: Route.self) { route in
                             switch route {
                             case .newList:

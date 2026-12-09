@@ -9,6 +9,8 @@ final class AppStore {
     private(set) var saveFailed = false
     private(set) var mutationFailed = false
     private(set) var mutationBusy = false
+    var pendingDeletion: RankList?
+    @ObservationIgnored var deletionTask: Task<Void, Never>?
     @ObservationIgnored private let repository: DataRepository
     @ObservationIgnored private var pendingSave: Task<Void, Never>?
     init(repository: DataRepository? = nil) {

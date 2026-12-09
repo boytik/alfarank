@@ -6,6 +6,7 @@ struct HomeView:View {
     let onTemplates:()->Void
     let onSurprise:()->Void
     let onOpen:(RankList)->Void
+    let onRerank:(ID)->Void
     @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var dynamicType
     @State private var deleteTarget:RankList?
@@ -61,15 +62,28 @@ struct HomeView:View {
                 }.accessibilityIdentifier("newListMenu")
             }
         }
+        .safeAreaInset(edge: .bottom) {
+            if store.pendingDeletion != nil {
+                HStack {
+                    Text("List deleted").rankFont(.small)
+                    Spacer()
+                    Button("Undo") { Task { _ = await store.restoreDeletion() } }.frame(minHeight: 44)
+                }.padding(Spacing.sp3).foregroundStyle(Palette.surface)
+                    .background(Palette.ink, in: RoundedRectangle(cornerRadius: Radius.md))
+                    .padding(.horizontal, Spacing.sp4)
+            }
+        }
         .confirmationDialog("Delete list?",isPresented:$confirmDelete,titleVisibility:.visible) {
             Button("Delete",role:.destructive) {
                 if let deleteTarget {
-                    Task { _=await store.deleteList(deleteTarget.id);self.deleteTarget=nil }
+                    Task { _=await store.deleteForUndo(deleteTarget.id);self.deleteTarget=nil }
                 }
             }
             Button("Cancel",role:.cancel) { deleteTarget=nil }
         } message: {
-            if let deleteTarget { Text(verbatim:deleteTarget.title) }
+            if let deleteTarget {
+                Text(verbatim: String(format: RankCopy.localized("library.deleteConfirm", locale: locale), locale: locale, deleteTarget.title))
+            }
         }
     }
     private var filters: some View {
@@ -142,18 +156,29 @@ struct HomeView:View {
                         Button(list.pinned ? "Unpin" : "Pin", systemImage: list.pinned ? "pin.slash" : "pin") {
                             Task { _ = await store.togglePin(list.id) }
                         }
+                        Button("Duplicate", systemImage: "plus.square.on.square") { duplicate(list, rerank: false) }
+                        Button("Re-rank", systemImage: "arrow.clockwise") { duplicate(list, rerank: true) }
+                            .disabled(list.items.count < 2)
+                        Button(list.status == .archived ? "Restore" : "Archive", systemImage: list.status == .archived ? "tray.and.arrow.up" : "archivebox") {
+                            Task { _ = await store.archiveList(list.id, archived: list.status != .archived) }
+                        }
                         Button("Delete",systemImage:"trash",role:.destructive) { deleteTarget=list;confirmDelete=true }
                     } label: {
                         Image(systemName:"ellipsis.circle").font(.system(size:24)).frame(width:44,height:44)
                     }.accessibilityLabel("List actions")
                 }
-                Button { onOpen(list) } label: {
+                Button {
+                    if list.status == .archived {
+                        Task { if await store.archiveList(list.id, archived: false), let restored = store.list(list.id) { onOpen(restored) } }
+                    } else { onOpen(list) }
+                } label: {
                     VStack(alignment:.leading,spacing:Spacing.sp3) {
                         Text(verbatim:list.title).rankFont(.h2).foregroundStyle(Palette.ink)
                             .fixedSize(horizontal:false,vertical:true)
                             .frame(maxWidth:.infinity,alignment:.leading)
                         Text(verbatim:RankCopy.itemCount(list.activeItems.count,locale:locale)).rankFont(.small).foregroundStyle(Palette.ink2)
                         status(list)
+                        if list.status == .archived { Text("Restore").rankFont(.small).foregroundStyle(Palette.redText) }
                     }.frame(maxWidth:.infinity,minHeight:44,alignment:.leading)
                     .contentShape(Rectangle())
                 }
@@ -167,6 +192,15 @@ struct HomeView:View {
                 .frame(height:Spacing.sp1)
                 .padding(.horizontal,Spacing.sp3)
                 .allowsHitTesting(false)
+        }
+    }
+    private func duplicate(_ list: RankList, rerank: Bool) {
+        let title = String(format: RankCopy.localized("library.copyTitle", locale: locale), locale: locale, list.title)
+        Task {
+            if let id = await store.duplicateList(list.id, title: title) {
+                if rerank { onRerank(id) }
+                else if let copy = store.list(id) { onOpen(copy) }
+            }
         }
     }
     @ViewBuilder private func status(_ list:RankList)->some View {

@@ -3,6 +3,8 @@ import SwiftUI
 struct HomeView:View {
     let store:AppStore
     let onNew:()->Void
+    let onTemplates:()->Void
+    let onSurprise:()->Void
     let onOpen:(RankList)->Void
     @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var dynamicType
@@ -33,9 +35,13 @@ struct HomeView:View {
         .navigationTitle("My lists")
         .toolbar {
             ToolbarItem(placement:.topBarTrailing) {
-                Button(action:onNew) {
+                Menu {
+                    Button("New list", systemImage: "plus", action: onNew).accessibilityIdentifier("newList")
+                    Button("From template", systemImage: "list.bullet.rectangle", action: onTemplates)
+                    Button("Surprise me", systemImage: "shuffle", action: onSurprise)
+                } label: {
                     Label("New list",systemImage:"plus").labelStyle(.iconOnly).frame(minWidth:44,minHeight:44)
-                }.accessibilityIdentifier("newList")
+                }.accessibilityIdentifier("newListMenu")
             }
         }
         .confirmationDialog("Delete list?",isPresented:$confirmDelete,titleVisibility:.visible) {
@@ -61,8 +67,9 @@ struct HomeView:View {
             }
             .accessibilityHidden(true)
             Text("No lists yet").rankFont(.h1)
-            Text("Start with your own list.").rankFont(.body).foregroundStyle(Palette.ink2)
-            Button("New list",action:onNew).buttonStyle(RankButtonStyle()).accessibilityIdentifier("emptyNewList")
+            Text("Start with a ready-made list or build your own.").rankFont(.body).foregroundStyle(Palette.ink2)
+            Button("Browse templates", action: onTemplates).buttonStyle(RankButtonStyle()).accessibilityIdentifier("browseTemplates")
+            Button("New list",action:onNew).buttonStyle(RankButtonStyle(kind: .secondary)).accessibilityIdentifier("emptyNewList")
         }
         .multilineTextAlignment(.center)
         .padding(.vertical,Spacing.sp8)

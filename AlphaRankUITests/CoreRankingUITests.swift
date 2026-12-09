@@ -46,9 +46,9 @@ final class CoreRankingUITests:XCTestCase {
         app.launchEnvironment["ALPHARANK_TEST_STORE"]=UUID().uuidString
         app.launch()
         if app.buttons["onboardingSkip"].waitForExistence(timeout: 3) { app.buttons["onboardingSkip"].tap() }
-        XCTAssertTrue(app.buttons["newList"].waitForExistence(timeout:10))
+        XCTAssertTrue(app.buttons["emptyNewList"].waitForExistence(timeout:10))
         capture("01 empty library",app)
-        app.buttons["newList"].tap()
+        app.buttons["emptyNewList"].tap()
         let title=app.textFields["listTitle"]
         XCTAssertTrue(title.waitForExistence(timeout:5))
         title.tap();title.typeText("Eight favorites")

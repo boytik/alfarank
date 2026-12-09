@@ -7,7 +7,7 @@ final class FoundationUITests: XCTestCase {
         app.launch()
         if app.buttons["onboardingSkip"].waitForExistence(timeout: 3) { app.buttons["onboardingSkip"].tap() }
         XCTAssertTrue(app.tabBars.buttons["My lists"].waitForExistence(timeout: 10))
-        app.buttons["newList"].tap()
+        app.buttons["emptyNewList"].tap()
         XCTAssertTrue(app.navigationBars["New list"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["startRanking"].isEnabled)
         app.buttons["Back"].firstMatch.tap()

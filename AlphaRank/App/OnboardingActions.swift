@@ -30,3 +30,12 @@ extension AppStore {
         return list
     }
 }
+
+extension AppStore {
+    func createTemplateDraft(_ template: RankTemplate) async -> ID? {
+        var candidate = data
+        let draft = makeTemplateDraft(template)
+        candidate.lists.append(draft)
+        return await commit(candidate) ? draft.id : nil
+    }
+}

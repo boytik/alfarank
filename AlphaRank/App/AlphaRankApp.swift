@@ -24,7 +24,9 @@ struct AlphaRankApp: App {
                 }
             } else if store.loaded { TabView(selection: $selection) {
                 NavigationStack(path: $path) {
-                    HomeView(store:store,onNew:{ path.append(.newList) },onOpen:{ list in
+                    HomeView(store:store,onNew:{ path.append(.newList) },onTemplates: { path.append(.templates) }, onSurprise: {
+                        Task { if let template = rankTemplates.randomElement(), let id = await store.createTemplateDraft(template) { path.append(.edit(id)) } }
+                    },onOpen:{ list in
                         switch list.status {
                         case .draft: path.append(.edit(list.id))
                         case .ranking: path.append(.start(list.id))
@@ -40,6 +42,8 @@ struct AlphaRankApp: App {
                                 if let list=store.list(id),list.status == .draft {
                                     ListEditorView(store:store,list:list,onStart:{ path.append(.start($0)) },onBack:{ if !path.isEmpty { path.removeLast() } })
                                 } else { page(route.title,routes:[]) }
+                            case .templates:
+                                TemplatesView(store:store,onUse:{ path.append(.edit($0)) })
                             case .start(let id):
                                 PreDuelView(store:store,id:id,onDuel:{ path.append(.duel(id)) })
                             case .duel(let id):

@@ -2480,6 +2480,102 @@
           }
         }
       }
+    },
+    "Paste a list": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste a list"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставить список"
+          }
+        }
+      }
+    },
+    "Enter one item per line, or separate items with commas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter one item per line, or separate items with commas."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введи по одному предмету на строку или через запятую."
+          }
+        }
+      }
+    },
+    "List text": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List text"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст списка"
+          }
+        }
+      }
+    },
+    "paste.found": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Found %lld items"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найдено предметов: %lld"
+          }
+        }
+      }
+    },
+    "paste.overLimit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld items skipped — limit 64"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропущено из-за лимита 64: %lld"
+          }
+        }
+      }
+    },
+    "paste.paragraphs": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld long lines skipped"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропущено длинных строк: %lld"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -36,6 +36,7 @@ struct ListEditorView: View {
     @State private var showDelete = false
     @State private var moving = false
     @State private var busy = false
+    @State private var pasteSheet = false
     init(store: AppStore, list: RankList, isNew: Bool = false, onStart: @escaping (ID) -> Void, onBack: @escaping () -> Void) {
         self.store=store; self.id=list.id; self.isNew=isNew; self.onStart=onStart; self.onBack=onBack
         _form = State(initialValue:DraftEdit(title:isNew ? "" : list.title,emoji:list.emoji,category:list.category,accent:list.accent,items:list.items))
@@ -106,6 +107,10 @@ struct ListEditorView: View {
                     .foregroundStyle(Palette.redText)
                     .accessibilityIdentifier("addItem")
                     .listRowBackground(Palette.surface)
+                    Button { focus = nil; pasteSheet = true } label: {
+                        Label("Paste a list", systemImage: "doc.on.clipboard").rankFont(.h3).frame(minHeight: 44)
+                    }.foregroundStyle(Palette.redText).accessibilityIdentifier("pasteList")
+                        .listRowBackground(Palette.surface)
                 } else {
                     Text("That's the max — 64 items").rankFont(.small).foregroundStyle(Palette.ink2)
                 }
@@ -158,6 +163,14 @@ struct ListEditorView: View {
                     .accessibilityIdentifier("startRanking")
             }
             .padding(Spacing.sp4).background(Palette.bg)
+        }
+        .sheet(isPresented: $pasteSheet) {
+            PasteListView(existing: normalized.edit.items) { items in
+                form.items = normalized.edit.items
+                form.items += items.enumerated().map { index, item in
+                    Item(name: item.name, emoji: item.emoji, seed: form.items.count + index + 1)
+                }
+            }
         }
         .onChange(of:form) { _, newValue in _ = store.updateDraft(id,edit:newValue,untitled:RankCopy.localized("Untitled list",locale:locale)) }
         .onDisappear { Task { await store.flushSave() } }

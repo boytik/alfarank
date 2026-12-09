@@ -57,6 +57,7 @@ struct DuelView: View {
             .scrollIndicators(.hidden)
         }
         .background(ArenaBackground())
+        .coachMarks(store, tips: duelTips)
         .navigationTitle("Duel")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
@@ -91,6 +92,14 @@ struct DuelView: View {
             controller.refresh()
         }
         .onChange(of:controller.finished) { _, value in if value { onFinished(controller.insertedIDs) } }
+    }
+    private var duelTips: [CoachTip] {
+        guard let list = store.list(id), let ask = controller.pair?.ask else { return [] }
+        var tips: [CoachTip] = []
+        if ask.allowTie { tips.append(.duelTie) }
+        if !list.currentPhaseDuels.isEmpty { tips.append(.duelUndo) }
+        if store.roundLabel(list, ask: ask) == .final { tips.append(.duelFinal) }
+        return tips
     }
     private func header(_ list:RankList,_ ask:Ask)->some View {
         VStack(alignment:.leading,spacing:Spacing.sp2) {

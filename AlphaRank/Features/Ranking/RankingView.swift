@@ -61,6 +61,7 @@ struct RankingView:View {
             .listSectionSpacing(Spacing.sp3)
             .scrollContentBackground(.hidden)
             .background(ArenaBackground())
+            .coachMarks(store, tips: [.rankingDrag])
             .navigationTitle("Ranking").navigationBarTitleDisplayMode(.inline)
             .environment(\.editMode,.constant(moving ? .active : .inactive))
             .toolbar {

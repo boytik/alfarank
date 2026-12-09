@@ -50,6 +50,7 @@ struct HomeView:View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(ArenaBackground())
+        .coachMarks(store, tips: [.homeCreate])
         .navigationTitle("My lists")
 
         .toolbar {

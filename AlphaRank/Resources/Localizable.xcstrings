@@ -2928,6 +2928,134 @@
           }
         }
       }
+    },
+    "Can't choose? Call it a tie — it happens.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't choose? Call it a tie — it happens."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не можешь выбрать? Объяви ничью — бывает."
+          }
+        }
+      }
+    },
+    "Tapped the wrong one? Undo any pick.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapped the wrong one? Undo any pick."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажал не туда? Отмени любой выбор."
+          }
+        }
+      }
+    },
+    "This one decides your Alpha.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This one decides your Alpha."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта дуэль определяет Альфу."
+          }
+        }
+      }
+    },
+    "Disagree? Drag to nudge the order.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disagree? Drag to nudge the order."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не согласен? Перетащи строку, чтобы изменить порядок."
+          }
+        }
+      }
+    },
+    "Drag the line to move items between tiers.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag the line to move items between tiers."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетащи границу, чтобы переместить предметы между тирами."
+          }
+        }
+      }
+    },
+    "Start a new list here.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start a new list here."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Начни новый список здесь."
+          }
+        }
+      }
+    },
+    "Turn your ranking into a card.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn your ranking into a card."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Преврати рейтинг в карточку."
+          }
+        }
+      }
+    },
+    "Reset tips": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset tips"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сбросить подсказки"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

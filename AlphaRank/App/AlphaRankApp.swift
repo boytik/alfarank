@@ -88,6 +88,7 @@ struct AlphaRankApp: App {
                                     }
                                 }
                             }
+                            Button("Reset tips") { Task { _ = await store.resetTips() } }.buttonStyle(RankButtonStyle(kind: .secondary))
                             Button("Repeat onboarding") { Task { _ = await store.repeatOnboarding() } }.buttonStyle(RankButtonStyle(kind: .secondary))
                             Text("Language").rankFont(.h2)
                             RankCard {

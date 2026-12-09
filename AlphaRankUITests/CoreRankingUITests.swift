@@ -45,6 +45,7 @@ final class CoreRankingUITests:XCTestCase {
         let app=XCUIApplication()
         app.launchEnvironment["ALPHARANK_TEST_STORE"]=UUID().uuidString
         app.launch()
+        if app.buttons["onboardingSkip"].waitForExistence(timeout: 3) { app.buttons["onboardingSkip"].tap() }
         XCTAssertTrue(app.buttons["newList"].waitForExistence(timeout:10))
         capture("01 empty library",app)
         app.buttons["newList"].tap()

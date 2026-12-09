@@ -35,7 +35,15 @@ final class AppStore {
     }
     func load() async {
         guard !loaded else { return }
-        do { data = try await repository.load(); loaded = true; loadFailed = false }
+        do {
+            data = try await repository.load()
+            // Existing libraries predate onboarding; do not interrupt their users.
+            if !data.onboarding.done && !data.lists.isEmpty {
+                data.onboarding = OnboardingState(step: 5, done: true)
+                try await repository.save(data)
+            }
+            loaded = true; loadFailed = false
+        }
         catch { loadFailed = true }
     }
     private func scheduleSave() {

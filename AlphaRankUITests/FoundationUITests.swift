@@ -5,6 +5,7 @@ final class FoundationUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchEnvironment["ALPHARANK_TEST_STORE"] = UUID().uuidString
         app.launch()
+        if app.buttons["onboardingSkip"].waitForExistence(timeout: 3) { app.buttons["onboardingSkip"].tap() }
         XCTAssertTrue(app.tabBars.buttons["My lists"].waitForExistence(timeout: 10))
         app.buttons["newList"].tap()
         XCTAssertTrue(app.navigationBars["New list"].waitForExistence(timeout: 5))

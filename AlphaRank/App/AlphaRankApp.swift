@@ -12,7 +12,17 @@ struct AlphaRankApp: App {
     var body: some Scene {
         WindowGroup {
             @Bindable var store = store
-            if store.loaded { TabView(selection: $selection) {
+            if store.loaded && !store.data.onboarding.done {
+                OnboardingView(store: store) { route in
+                    selection = 0; path = route.map { [$0] } ?? []
+                }
+                .environment(\.locale, Locale(identifier: store.language.rawValue))
+                .tint(Palette.redText).preferredColorScheme(store.theme.colorScheme)
+                .alert("Unable to save data", isPresented: Binding(get: { store.mutationFailed }, set: { if !$0 { store.clearMutationFailure() } })) { Button("OK") { store.clearMutationFailure() } }
+                .onOpenURL { url in
+                    if let route = Route(url: url) { Task { if await store.completeOnboarding() { selection = 0; path = [route] } } }
+                }
+            } else if store.loaded { TabView(selection: $selection) {
                 NavigationStack(path: $path) {
                     HomeView(store:store,onNew:{ path.append(.newList) },onOpen:{ list in
                         switch list.status {
@@ -69,6 +79,7 @@ struct AlphaRankApp: App {
                                     }
                                 }
                             }
+                            Button("Repeat onboarding") { Task { _ = await store.repeatOnboarding() } }.buttonStyle(RankButtonStyle(kind: .secondary))
                             Text("Language").rankFont(.h2)
                             RankCard {
                                 VStack(spacing: Spacing.sp2) {

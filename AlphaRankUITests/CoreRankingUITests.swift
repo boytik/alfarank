@@ -11,9 +11,18 @@ final class CoreRankingUITests:XCTestCase {
         return false
     }
     @MainActor private func reveal(_ element:XCUIElement,in app:XCUIApplication) {
+        // UICollectionView may report off-screen cells as hittable even
+        // when a custom safe-area footer actually covers their hit point.
         for _ in 0..<12 {
-            if element.exists && element.isHittable { return }
-            app.swipeUp(velocity:.fast)
+            if element.exists && element.isHittable {
+                let frame=element.frame
+                let start=app.buttons["startRanking"],add=app.buttons["addItems"]
+                let footer=start.exists ? start.frame.minY-64 : add.exists ? add.frame.minY-16 : app.frame.maxY-16
+                let navigation=app.navigationBars.firstMatch
+                if frame.midY<footer && (!navigation.exists || frame.midY>navigation.frame.maxY) { return }
+            }
+            if app.collectionViews.firstMatch.exists { app.collectionViews.firstMatch.swipeUp(velocity:.slow) }
+            else { app.swipeUp(velocity:.slow) }
         }
         XCTAssertTrue(element.exists && element.isHittable,"Element not reachable: \(element)")
     }
@@ -26,7 +35,7 @@ final class CoreRankingUITests:XCTestCase {
     }
     @MainActor private func readyOrDone(_ app:XCUIApplication)->Bool {
         wait("Next duel or ranking did not appear") {
-            app.navigationBars["Ranking"].exists || (app.buttons["duelTop"].exists && app.buttons["duelTop"].isEnabled)
+            app.navigationBars["Ranking"].exists || app.buttons.matching(NSPredicate(format:"identifier == %@ AND enabled == YES","duelTop")).firstMatch.exists
         }
     }
     @MainActor private func rankRow(_ position:Int,_ app:XCUIApplication)->XCUIElement {
@@ -50,6 +59,10 @@ final class CoreRankingUITests:XCTestCase {
             reveal(add,in:app)
             add.tap()
             let field=app.textFields["itemName-\(index)"]
+            if !field.waitForExistence(timeout:2) {
+                reveal(add,in:app)
+                add.tap()
+            }
             XCTAssertTrue(field.waitForExistence(timeout:5))
             if !field.isHittable { reveal(field,in:app) }
             field.tap();field.typeText(name+"\n")

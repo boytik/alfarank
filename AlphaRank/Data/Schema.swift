@@ -3,11 +3,7 @@ import Foundation
 enum AccentId: String, Codable, CaseIterable, Sendable { case red, blue, gold, green, slate, ink }
 enum CategoryId: String, Codable, CaseIterable, Sendable { case food, movies, music, games, sports, animals, travel, lifestyle, other }
 enum ListStatus: String, Codable, Sendable { case draft, ranking, done, archived }
-enum Goal: String, Codable, Sendable { case full, podium, top1 }
 enum RankingMode: String, Codable, Sendable { case classic, blitz }
-enum DuelMode: String, Codable, Sendable { case classic, blitz, rematch, consistency }
-enum DuelKind: String, Codable, Sendable { case rank, bracket, insert }
-enum RankingPhase: String, Codable, Sendable { case rank, insert }
 enum ListSource: String, Codable, Sendable { case blank, template, challenge, champions }
 enum Language: String, Codable, CaseIterable, Sendable { case en, ru }
 struct AppData: Codable, Equatable, Sendable {
@@ -50,18 +46,6 @@ struct Item: Codable, Equatable, Identifiable, Sendable {
     var seed: Int
     var unranked = false
     var createdAt = Int64(Date().timeIntervalSince1970 * 1000)
-}
-struct Duel: Codable, Equatable, Identifiable, Sendable {
-    var id = UUID().uuidString
-    var aId: String
-    var bId: String
-    var winnerId: String?
-    var decisionMs: Int
-    var mode: DuelMode
-    var kind: DuelKind
-    var round: Int
-    var createdAt = Int64(Date().timeIntervalSince1970 * 1000)
-    var voided = false
 }
 struct Profile: Codable, Equatable, Sendable {
     var name: String?

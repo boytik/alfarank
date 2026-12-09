@@ -94,7 +94,7 @@ struct RankProgress: View {
     }
     private var fraction: Double { total > 0 ? min(1, max(0, Double(completed) / Double(total))) : 0 }
 }
-enum Tier: String, CaseIterable { case s = "S", a = "A", b = "B", c = "C"
+extension Tier {
     var color: Color {
         switch self { case .s: Palette.gold; case .a: Palette.red; case .b: Palette.blue; case .c: Palette.slate }
     }
